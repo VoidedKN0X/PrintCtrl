@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.printers
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import com.vknxworks.printctrl.ui.components.CtrlProgressBar
 import android.content.ContentValues
 import android.provider.MediaStore
@@ -100,8 +101,9 @@ fun PrinterFilesScreen(printerId: Int) {
     BackHandler(enabled = path != "/") { path = path.trimEnd('/').substringBeforeLast('/', "").ifEmpty { "/" } }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.sd_title, live?.name.orEmpty()).trim()) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {

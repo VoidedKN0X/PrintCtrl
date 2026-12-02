@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.printers
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -74,8 +75,9 @@ fun PrinterChartsScreen(printerId: Int) {
     val amsIds = live?.status?.ams.orEmpty().filter { it.humidity != null }.map { it.id }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.charts_title, live?.name.orEmpty()).trim()) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {

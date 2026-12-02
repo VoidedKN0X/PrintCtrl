@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.printers
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,8 +66,9 @@ fun KProfilesScreen(printerId: Int) {
     var nozzle by rememberSaveable { mutableStateOf("0.4") }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.kprofiles_title)) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {

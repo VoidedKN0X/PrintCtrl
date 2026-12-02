@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.queue
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import com.vknxworks.printctrl.ui.components.CtrlAlertDialog
 import com.vknxworks.printctrl.ui.components.CtrlTextField
 import com.vknxworks.printctrl.ui.lock.AppLock
@@ -130,8 +131,9 @@ fun LibraryScreen() {
     }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             ScreenTopBar(stringResource(R.string.library)) {
                 IconButton(onClick = { AppLock.expectReturn(); pick.launch(arrayOf("*/*")) }, enabled = client != null && !uploading) {

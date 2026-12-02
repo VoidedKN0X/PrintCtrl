@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.settings
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import com.vknxworks.printctrl.ui.theme.PulseAccent
 import com.vknxworks.printctrl.ui.components.rememberNotificationAccess
 import androidx.compose.foundation.layout.Column
@@ -58,8 +59,9 @@ fun SettingsScreen() {
     val fpsOptions = listOf(1, 2, 5, 10).map { it to pluralStringResource(R.plurals.camera_fps, it, it) }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.settings)) },
     ) { padding ->
         Column(Modifier.padding(padding).readableWidth().fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {

@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.queue
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import android.text.format.Formatter
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
@@ -91,8 +92,9 @@ fun ReviewScreen() {
     }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             ScreenTopBar(stringResource(R.string.review_title)) {
                 IconButton(onClick = { loader.reload() }) { Icon(Icons.Outlined.Refresh, stringResource(R.string.review_refresh)) }

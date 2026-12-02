@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.nav
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import com.vknxworks.printctrl.ui.theme.PulseStatusBar
 import com.vknxworks.printctrl.ui.theme.pulseGlow
 import com.vknxworks.printctrl.ui.theme.LocalCtrlColors
@@ -80,7 +81,7 @@ import com.vknxworks.printctrl.ui.spools.SpoolsScreen
 fun AppRoot() {
     val c = LocalContext.current.container
     val setup by c.servers.setup.collectAsStateWithLifecycle()
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         val s = setup
         when {
             s == null -> LoadingView()
@@ -167,7 +168,7 @@ private fun MainScaffold(tabs: List<Tab>) {
                 // Tablets and unfolded foldables: a side rail.
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail(
-                        containerColor = MaterialTheme.colorScheme.background,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding(),
                     ) {
                         Spacer(Modifier.weight(1f))

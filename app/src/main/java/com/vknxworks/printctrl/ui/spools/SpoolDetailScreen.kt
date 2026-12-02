@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.spools
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import androidx.compose.ui.graphics.luminance
 import com.vknxworks.printctrl.ui.theme.CtrlShapes
 import com.vknxworks.printctrl.ui.components.CtrlAlertDialog
@@ -107,8 +108,9 @@ fun SpoolDetailScreen(spoolId: Int) {
     }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(loader.value?.let { it.filament.displayName.ifEmpty { stringResource(R.string.spool_number, it.id) } } ?: stringResource(R.string.spool)) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {

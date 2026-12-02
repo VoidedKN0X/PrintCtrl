@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.setup
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import com.vknxworks.printctrl.ui.theme.CtrlShapes
 import com.vknxworks.printctrl.ui.components.CtrlAlertDialog
 import com.vknxworks.printctrl.ui.components.CtrlTextField
@@ -298,7 +299,7 @@ fun ServerSetupScreen(kind: ServerKind, onDone: () -> Unit, onCancel: (() -> Uni
     BackHandler(enabled = onCancel != null) { onCancel?.invoke() }
 
     Box(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding().imePadding(),
+        Modifier.fillMaxSize().pulseBackground().systemBarsPadding().imePadding(),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(

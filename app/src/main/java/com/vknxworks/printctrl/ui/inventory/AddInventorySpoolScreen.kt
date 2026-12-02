@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.inventory
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import com.vknxworks.printctrl.ui.components.CtrlTextField
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -78,8 +79,9 @@ fun AddInventorySpoolScreen() {
     val ok = !busy && client != null && material.isNotBlank() && hexOk && labelG != null && coreG != null && leftG != null && (cost.isBlank() || (costV != null && costV >= 0))
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.add_spool)) },
     ) { padding ->
         Column(

@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.inventory
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import com.vknxworks.printctrl.ui.theme.CtrlShapes
 import com.vknxworks.printctrl.ui.components.CtrlAlertDialog
 import com.vknxworks.printctrl.ui.components.CtrlTextField
@@ -97,8 +98,9 @@ fun InventorySpoolScreen(id: Int) {
         Triple(inv, inv.spool(id), runCatching { inv.slotOf(id) }.getOrNull())
     }
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(loader.value?.second?.let { it.displayName.ifEmpty { stringResource(R.string.spool_number, it.id) } } ?: stringResource(R.string.spool)) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {

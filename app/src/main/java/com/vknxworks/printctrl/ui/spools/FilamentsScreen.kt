@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.spools
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -69,8 +70,9 @@ fun FilamentsScreen() {
     val client by c.spoolman.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.filaments_title)) },
     ) { padding ->
         Column(Modifier.padding(padding).readableWidth().fillMaxSize()) {
@@ -79,7 +81,7 @@ fun FilamentsScreen() {
                 LoadingView()
                 return@Column
             }
-            PrimaryTabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.background) {
+            PrimaryTabRow(selectedTabIndex = tab, containerColor = androidx.compose.ui.graphics.Color.Transparent) {
                 Tab(tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.filaments_tab)) })
                 Tab(tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.vendors_tab)) })
             }

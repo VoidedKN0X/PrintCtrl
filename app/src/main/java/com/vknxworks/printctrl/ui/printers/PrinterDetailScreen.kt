@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.printers
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -117,8 +118,9 @@ fun PrinterDetailScreen(printerId: Int, confirmStop: Boolean = false) {
     val p = live
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(p?.name ?: stringResource(R.string.printer)) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {

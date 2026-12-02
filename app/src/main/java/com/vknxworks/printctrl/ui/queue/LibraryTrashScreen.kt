@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.queue
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -80,8 +81,9 @@ fun LibraryTrashScreen() {
     val count = loader.value?.let { maxOf(it.total, it.items.size) } ?: 0
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             ScreenTopBar(stringResource(R.string.library_trash)) {
                 if (count > 0) TextButton(onClick = { confirmEmpty = true }) { Text(stringResource(R.string.trash_empty_action), color = MaterialTheme.colorScheme.error) }

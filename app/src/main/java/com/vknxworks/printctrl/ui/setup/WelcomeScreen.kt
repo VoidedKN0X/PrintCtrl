@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.setup
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import com.vknxworks.printctrl.ui.components.Wordmark
 import com.vknxworks.printctrl.ui.components.SectionLabel
 import com.vknxworks.printctrl.ui.theme.CardBorder
@@ -55,7 +56,7 @@ fun WelcomeScreen() {
         return
     }
     Box(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).systemBarsPadding(),
+        Modifier.fillMaxSize().pulseBackground().systemBarsPadding(),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(

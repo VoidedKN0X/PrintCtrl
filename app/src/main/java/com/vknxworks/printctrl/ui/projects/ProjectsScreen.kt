@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.projects
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import com.vknxworks.printctrl.ui.theme.CtrlShapes
 import com.vknxworks.printctrl.ui.theme.CardBorder
 import com.vknxworks.printctrl.ui.components.CtrlProgressBar
@@ -88,8 +89,9 @@ fun ProjectsScreen() {
     val c = LocalContext.current.container
     val client by c.bambuddy.collectAsStateWithLifecycle()
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.projects)) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {

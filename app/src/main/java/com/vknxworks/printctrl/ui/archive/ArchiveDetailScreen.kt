@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.archive
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import android.net.Uri
 import android.widget.Toast
 import android.widget.MediaController
@@ -95,8 +96,9 @@ fun ArchiveDetailScreen(id: Int) {
         a.archiveDetail(id) to a.currency()
     }
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(loader.value?.first?.name ?: stringResource(R.string.tab_archive)) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
@@ -250,8 +252,9 @@ fun TimelapseScreen(archiveId: Int) {
         }
     }
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.timelapse)) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {

@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.queue
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.TextButton
@@ -142,8 +143,9 @@ fun SendScreen(id: Int, archive: Boolean) {
     val c = context.container
     val client by c.bambuddy.collectAsStateWithLifecycle()
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(if (archive) R.string.reprint else R.string.send_title)) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {

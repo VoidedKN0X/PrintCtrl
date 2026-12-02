@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.spools
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import com.vknxworks.printctrl.ui.components.CtrlTextField
 import android.widget.Toast
 import androidx.compose.foundation.clickable
@@ -75,8 +76,9 @@ fun AddSpoolScreen() {
     val client by c.spoolman.collectAsStateWithLifecycle()
     var chosen by remember { mutableStateOf<Filament?>(null) }
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.add_spool)) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
@@ -94,7 +96,7 @@ fun AddSpoolScreen() {
 @Composable
 private fun FilamentPicker(api: SpoolmanClient, onPick: (Filament) -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    PrimaryTabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.background) {
+    PrimaryTabRow(selectedTabIndex = tab, containerColor = androidx.compose.ui.graphics.Color.Transparent) {
         Tab(tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.add_mine)) })
         Tab(tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.add_catalogue)) })
         Tab(tab == 2, onClick = { tab = 2 }, text = { Text(stringResource(R.string.add_new)) })

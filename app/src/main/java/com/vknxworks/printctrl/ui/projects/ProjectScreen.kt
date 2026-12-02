@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.projects
 
+import com.vknxworks.printctrl.ui.theme.pulseBackground
 import com.vknxworks.printctrl.ui.components.CtrlProgressBar
 import com.vknxworks.printctrl.ui.lock.AppLock
 import android.content.Intent
@@ -126,8 +127,9 @@ fun ProjectScreen(id: Int) {
         }
     }
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(loader.value?.project?.name ?: stringResource(R.string.projects)) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
