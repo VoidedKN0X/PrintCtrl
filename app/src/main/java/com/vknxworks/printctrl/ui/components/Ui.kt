@@ -1,5 +1,7 @@
 package com.vknxworks.printctrl.ui.components
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.vknxworks.printctrl.ui.theme.PulseColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -66,7 +68,7 @@ import java.util.WeakHashMap
 
 // ---------- Top bars ----------
 
-/** Top bar for pushed screens: square back button and the title in Instrument Sans. */
+/** Top bar for pushed screens: square back button and the title in the system font. */
 @Composable
 fun ScreenTopBar(
     title: String,
@@ -93,7 +95,7 @@ fun TabTitle(
         CtrlTopBar(actions = trailing)
         Column(Modifier.padding(start = Gutter, end = Gutter, top = 10.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (label != null) SectionLabel(label)
-            Text(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = MaterialTheme.colorScheme.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -155,9 +157,9 @@ fun GroupRow(
     ) {
         if (icon != null) {
             Box(
-                Modifier.size(36.dp).clip(CtrlShapes.Badge).background(CtrlColors.Raised),
+                Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(PulseColors.Tile),
                 contentAlignment = Alignment.Center,
-            ) { Icon(icon, null, Modifier.size(20.dp), tint = iconTint) }
+            ) { Icon(icon, null, Modifier.size(18.dp), tint = iconTint) }
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

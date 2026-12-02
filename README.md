@@ -257,4 +257,4 @@ PrintCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © V
 
 PrintCtrl is an independent app and isn't made by or affiliated with Bambu Lab, the Bambuddy project or the Spoolman project.
 
-The bundled fonts are licensed under the SIL Open Font License 1.1: [Instrument Sans](https://github.com/Instrument/instrument-sans) (see `FONT-LICENSE-InstrumentSans.txt`) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) (see `FONT-LICENSE-JetBrainsMono.txt`). Both licence texts also ship inside the app under `assets/licenses/`.
+The bundled [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) font is licensed under the SIL Open Font License 1.1 (see `FONT-LICENSE-JetBrainsMono.txt`). The licence text also ships inside the app under `assets/licenses/`.
