@@ -110,7 +110,7 @@ fun SpoolDetailScreen(spoolId: Int) {
     Scaffold(
         modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         topBar = { ScreenTopBar(loader.value?.let { it.filament.displayName.ifEmpty { stringResource(R.string.spool_number, it.id) } } ?: stringResource(R.string.spool)) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {

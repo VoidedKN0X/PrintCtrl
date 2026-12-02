@@ -81,7 +81,7 @@ fun AddInventorySpoolScreen() {
     Scaffold(
         modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         topBar = { ScreenTopBar(stringResource(R.string.add_spool)) },
     ) { padding ->
         Column(

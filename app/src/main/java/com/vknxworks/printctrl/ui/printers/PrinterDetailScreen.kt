@@ -120,7 +120,7 @@ fun PrinterDetailScreen(printerId: Int, confirmStop: Boolean = false) {
     Scaffold(
         modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         topBar = { ScreenTopBar(p?.name ?: stringResource(R.string.printer)) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {

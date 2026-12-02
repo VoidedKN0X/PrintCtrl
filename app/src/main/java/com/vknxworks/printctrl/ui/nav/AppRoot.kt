@@ -81,7 +81,7 @@ import com.vknxworks.printctrl.ui.spools.SpoolsScreen
 fun AppRoot() {
     val c = LocalContext.current.container
     val setup by c.servers.setup.collectAsStateWithLifecycle()
-    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
         val s = setup
         when {
             s == null -> LoadingView()
@@ -168,7 +168,7 @@ private fun MainScaffold(tabs: List<Tab>) {
                 // Tablets and unfolded foldables: a side rail.
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail(
-                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding(),
                     ) {
                         Spacer(Modifier.weight(1f))
