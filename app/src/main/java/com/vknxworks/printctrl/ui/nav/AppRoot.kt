@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.nav
 
+import com.vknxworks.printctrl.ui.theme.PulseStatusBar
 import com.vknxworks.printctrl.ui.theme.pulseGlow
 import com.vknxworks.printctrl.ui.theme.LocalCtrlColors
 import com.vknxworks.printctrl.ui.lock.AppLock
@@ -201,6 +202,7 @@ private fun MainScaffold(tabs: List<Tab>) {
                     onSelect = ::selectTab,
                 )
             }
+            PulseStatusBar(LocalCtrlColors.current.isDark)
         }
     }
 }
