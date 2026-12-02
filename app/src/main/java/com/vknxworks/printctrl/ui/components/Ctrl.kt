@@ -269,7 +269,7 @@ fun CtrlCard(
     color: Color = CtrlColors.Surface,
     contentColor: Color = CtrlColors.OnSurface,
     border: BorderStroke? = CardBorder,
-    contentPadding: PaddingValues = PaddingValues(vertical = 16.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(10.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
