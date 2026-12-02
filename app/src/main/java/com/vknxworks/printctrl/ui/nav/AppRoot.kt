@@ -1,5 +1,7 @@
 package com.vknxworks.printctrl.ui.nav
 
+import com.vknxworks.printctrl.ui.theme.pulseGlow
+import com.vknxworks.printctrl.ui.theme.LocalCtrlColors
 import com.vknxworks.printctrl.ui.lock.AppLock
 import com.vknxworks.printctrl.ui.components.AskForNotificationsOnce
 import androidx.compose.animation.AnimatedVisibility
@@ -159,7 +161,7 @@ private fun MainScaffold(tabs: List<Tab>) {
     }
 
     CompositionLocalProvider(LocalNavigator provides navigator) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark)) {
             if (maxWidth >= 600.dp && tabs.size > 1) {
                 // Tablets and unfolded foldables: a side rail.
                 Row(Modifier.fillMaxSize()) {

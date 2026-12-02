@@ -66,7 +66,7 @@ import java.util.WeakHashMap
 
 // ---------- Top bars ----------
 
-/** Top bar for pushed screens: square back button and the title in Space Grotesk. */
+/** Top bar for pushed screens: square back button and the title in Instrument Sans. */
 @Composable
 fun ScreenTopBar(
     title: String,

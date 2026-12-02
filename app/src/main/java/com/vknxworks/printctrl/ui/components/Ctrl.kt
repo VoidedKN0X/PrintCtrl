@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.components
 
+import com.vknxworks.printctrl.ui.theme.PulseColors
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
@@ -95,7 +96,7 @@ import com.vknxworks.printctrl.ui.theme.CtrlColors
 import com.vknxworks.printctrl.ui.theme.CtrlShapes
 import com.vknxworks.printctrl.ui.theme.CtrlType
 import com.vknxworks.printctrl.ui.theme.Gutter
-import com.vknxworks.printctrl.ui.theme.SpaceGrotesk
+import com.vknxworks.printctrl.ui.theme.InstrumentSans
 
 // Ctrl / Signal building blocks shared by every screen.
 
@@ -246,10 +247,10 @@ fun ProfileButton() {
                 Modifier
                     .align(Alignment.BottomEnd)
                     .size(12.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(RoundedCornerShape(percent = 50))
                     .background(CtrlColors.Background)
                     .padding(2.dp)
-                    .clip(RoundedCornerShape(3.dp))
+                    .clip(RoundedCornerShape(percent = 50))
                     .background(CtrlColors.Accent),
             )
         }
@@ -385,7 +386,7 @@ fun CtrlSwitch(
     val track by animateColorAsState(if (checked) CtrlColors.Accent else CtrlColors.SwitchOff, label = "switch-track")
     val knob by animateColorAsState(if (checked) CtrlColors.OnAccent else CtrlColors.SwitchOffKnob, label = "switch-knob")
     val x by animateDpAsState(if (checked) 20.dp else 0.dp, label = "switch-knob-x")
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(percent = 50)
     Box(
         modifier
             .size(width = 52.dp, height = 32.dp)
@@ -401,7 +402,7 @@ fun CtrlSwitch(
             )
             .padding(4.dp),
     ) {
-        Box(Modifier.offset(x = x).size(24.dp).clip(RoundedCornerShape(7.dp)).background(knob))
+        Box(Modifier.offset(x = x).size(24.dp).clip(RoundedCornerShape(percent = 50)).background(knob))
     }
 }
 
@@ -567,7 +568,7 @@ fun CtrlBottomBar(
     modifier: Modifier = Modifier,
 ) {
     val haptics = LocalHapticFeedback.current
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(percent = 50)
     Row(
         modifier
             .fillMaxWidth()
@@ -582,13 +583,13 @@ fun CtrlBottomBar(
     ) {
         items.forEachIndexed { i, item ->
             val selected = i == selectedIndex
-            val itemShape = RoundedCornerShape(16.dp)
+            val itemShape = RoundedCornerShape(percent = 50)
             Row(
                 Modifier
                     .height(48.dp)
                     .widthIn(min = 48.dp)
                     .clip(itemShape)
-                    .background(if (selected) CtrlColors.Accent else Color.Transparent)
+                    .background(if (selected) PulseColors.Strong else Color.Transparent)
                     .selectable(
                         selected = selected,
                         onClick = {
@@ -607,15 +608,15 @@ fun CtrlBottomBar(
                 Icon(
                     if (selected) item.selectedIcon else item.icon,
                     contentDescription = if (selected) null else item.label,
-                    tint = if (selected) CtrlColors.OnAccent else CtrlColors.Muted,
+                    tint = if (selected) PulseColors.OnStrong else CtrlColors.Muted,
                     modifier = Modifier.size(20.dp),
                 )
                 if (selected) {
                     Spacer(Modifier.width(8.dp))
                     Text(
                         item.label,
-                        style = TextStyle(fontFamily = SpaceGrotesk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
-                        color = CtrlColors.OnAccent,
+                        style = TextStyle(fontFamily = InstrumentSans, fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
+                        color = PulseColors.OnStrong,
                         maxLines = 1,
                     )
                 }
