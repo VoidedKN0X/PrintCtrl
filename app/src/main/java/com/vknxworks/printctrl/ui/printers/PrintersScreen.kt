@@ -183,7 +183,7 @@ fun PrinterCard(p: LivePrinter, client: BambuddyClient?, onClick: () -> Unit) {
 @Composable
 private fun HeroPrinterCard(p: LivePrinter, s: PrinterStatus, phase: PrintPhase, client: BambuddyClient?, modifier: Modifier, onClick: () -> Unit) {
     val context = LocalContext.current
-    val ink = CtrlColors.Text
+    val ink = CtrlColors.OnSurface
     CtrlHeroCard(
         label = listOfNotNull(p.name, p.printer.model).joinToString(" · "),
         trailingLabel = stringResource(phaseLabel(phase)),
@@ -282,7 +282,7 @@ private fun PlainPrinterCard(p: LivePrinter, phase: PrintPhase, client: Bambuddy
 /** "Clear the plate" and HMS errors, under the rest of the card. */
 @Composable
 private fun PrinterNotes(s: PrinterStatus, onAccent: Boolean) {
-    val ink = if (onAccent) CtrlColors.Text else null
+    val ink = if (onAccent) CtrlColors.OnSurface else null
     if (s.awaitingPlateClear) {
         Text(stringResource(R.string.plate_waiting), style = MaterialTheme.typography.bodySmall, color = ink ?: MaterialTheme.colorScheme.primary)
     }
