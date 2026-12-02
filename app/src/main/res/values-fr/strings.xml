@@ -1094,4 +1094,7 @@
     <string name="review_discarded">Rejeté</string>
     <string name="review_discard_title">Rejeter cet envoi ?</string>
     <string name="review_discard_body">\"%1$s\" est supprimé de Bambuddy. C\'est irréversible.</string>
+    <string name="pulse_appearance">Apparence</string>
+    <string name="pulse_wallpaper">Couleur du fond d\'écran</string>
+    <string name="pulse_wallpaper_subtitle">Utiliser la couleur de votre fond d\'écran comme couleur d\'accent au lieu de celle de l\'app</string>
 </resources>

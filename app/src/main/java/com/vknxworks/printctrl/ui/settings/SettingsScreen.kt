@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.settings
 
+import com.vknxworks.printctrl.ui.theme.PulseAccent
 import com.vknxworks.printctrl.ui.components.rememberNotificationAccess
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -112,6 +113,14 @@ private fun PrivacyAndSecurityGroup(s: AppSettings) {
     val c = context.container
     val bioAvailable = remember { AppLock.biometricAvailable(context) }
     val lockOn = c.vault.enabled
+    Group(androidx.compose.ui.res.stringResource(R.string.pulse_appearance)) {
+        GroupSwitch(
+            androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper),
+            androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper_subtitle),
+            checked = PulseAccent.enabled,
+            onChange = { PulseAccent.set(it) },
+        )
+    }
     Group(
         stringResource(R.string.group_privacy),
         footer = stringResource(if (lockOn && s.backgroundUse) R.string.app_lock_footer_background else R.string.app_lock_footer),

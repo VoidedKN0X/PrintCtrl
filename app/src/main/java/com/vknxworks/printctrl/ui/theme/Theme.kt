@@ -67,11 +67,11 @@ data class CtrlPalette(
  */
 object CtrlColors {
     /** The one accent colour, used for fills (hero cards, main buttons, selected tab, switches, PIN dots). */
-    val Accent = Color(0xFF2DD4BF)
+    val Accent get() = PulseAccent.fill(Color(0xFF2DD4BF))
     /** Content on an accent fill, in both palettes. */
     val OnAccent = Color(0xFF000000)
 
-    val Dark = CtrlPalette(
+    val Dark get() = CtrlPalette(
         isDark = true,
         accentText = Accent,
         background = Color(0xFF000000),
@@ -96,9 +96,9 @@ object CtrlColors {
     )
 
     /** "Signal Light". The accent stays the fill colour; text and icons use a deeper violet that reads on white. */
-    val Light = CtrlPalette(
+    val Light get() = CtrlPalette(
         isDark = false,
-        accentText = Color(0xFF0F766E),
+        accentText = PulseAccent.ink(Color(0xFF0F766E)),
         background = Color(0xFFF3F4F7),
         surface = Color(0xFFFFFFFF),
         raised = Color(0xFFE9EBEF),
@@ -170,7 +170,7 @@ private fun CtrlPalette.scheme(): ColorScheme {
         onPrimary = if (isDark) CtrlColors.OnAccent else Color.White,
         primaryContainer = CtrlColors.Accent,
         onPrimaryContainer = CtrlColors.OnAccent,
-        inversePrimary = if (isDark) Color(0xFF0F766E) else CtrlColors.Accent,
+        inversePrimary = if (isDark) PulseAccent.ink(Color(0xFF0F766E)) else CtrlColors.Accent,
         secondary = onSurface,
         onSecondary = background,
         secondaryContainer = track,
@@ -296,6 +296,8 @@ fun PrintCtrlTheme(
     dark: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
+    val pulseContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.remember(pulseContext.resources.configuration) { PulseAccent.load(pulseContext); 0 }
     val palette = if (dark) CtrlColors.Dark else CtrlColors.Light
     CompositionLocalProvider(LocalCtrlColors provides palette) {
         MaterialTheme(colorScheme = if (dark) DarkScheme else LightScheme, typography = AppTypography, shapes = AppShapes, content = content)

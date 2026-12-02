@@ -110,12 +110,12 @@ fun Group(
 ) {
     Column(modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp)) {
         if (title != null) {
-            SectionLabel(title, Modifier.padding(start = 4.dp, bottom = 8.dp))
+            SectionLabel(title, Modifier.padding(start = 16.dp, bottom = 8.dp))
         }
         Surface(
             shape = CtrlShapes.Card,
-            color = CtrlColors.Surface,
-            border = CardBorder,
+            color = Color.Transparent,
+            border = null,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column {
@@ -128,7 +128,7 @@ fun Group(
                 footer,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp),
             )
         }
     }

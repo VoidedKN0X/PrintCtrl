@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.printers
 
+import com.vknxworks.printctrl.ui.theme.CtrlHeroRing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -182,7 +183,7 @@ fun PrinterCard(p: LivePrinter, client: BambuddyClient?, onClick: () -> Unit) {
 @Composable
 private fun HeroPrinterCard(p: LivePrinter, s: PrinterStatus, phase: PrintPhase, client: BambuddyClient?, modifier: Modifier, onClick: () -> Unit) {
     val context = LocalContext.current
-    val ink = CtrlColors.OnAccent
+    val ink = CtrlColors.Text
     CtrlHeroCard(
         label = listOfNotNull(p.name, p.printer.model).joinToString(" · "),
         trailingLabel = stringResource(phaseLabel(phase)),
@@ -190,28 +191,23 @@ private fun HeroPrinterCard(p: LivePrinter, s: PrinterStatus, phase: PrintPhase,
         onClick = onClick,
     ) {
         val pct = (s.progress ?: 0.0).roundToInt().coerceIn(0, 100)
-        Row(verticalAlignment = Alignment.Bottom) {
-            HeroNumber(pct.toString(), "%", modifier = Modifier.weight(1f))
+        // Pulse: the print's progress as one glowing ring, the percentage inside, time left under it.
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            CtrlHeroRing(pct / 100f) {
+                HeroNumber(pct.toString(), "%")
+                val left = s.remainingTime
+                if (left != null) Text(formatMinutes(context, left), style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1)
+            }
             val left = s.remainingTime
-            if (left != null) {
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(formatMinutes(context, left), style = CtrlType.Readout, color = ink, maxLines = 1)
-                    if (left > 0) {
-                        Text(
-                            formatClock(context, System.currentTimeMillis() + left * 60_000L),
-                            style = CtrlType.Data,
-                            color = ink.copy(alpha = 0.7f),
-                        )
-                    }
-                }
+            if (left != null && left > 0) {
+                Text(
+                    formatClock(context, System.currentTimeMillis() + left * 60_000L),
+                    style = CtrlType.Data,
+                    color = CtrlColors.Muted,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
             }
         }
-        CtrlProgressBar(
-            progress = { pct / 100f },
-            modifier = Modifier.fillMaxWidth(),
-            color = ink,
-            trackColor = ink.copy(alpha = 0.18f),
-        )
         if (s.jobName != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Cover(client, p, Modifier.size(56.dp))
@@ -286,7 +282,7 @@ private fun PlainPrinterCard(p: LivePrinter, phase: PrintPhase, client: Bambuddy
 /** "Clear the plate" and HMS errors, under the rest of the card. */
 @Composable
 private fun PrinterNotes(s: PrinterStatus, onAccent: Boolean) {
-    val ink = if (onAccent) CtrlColors.OnAccent else null
+    val ink = if (onAccent) CtrlColors.Text else null
     if (s.awaitingPlateClear) {
         Text(stringResource(R.string.plate_waiting), style = MaterialTheme.typography.bodySmall, color = ink ?: MaterialTheme.colorScheme.primary)
     }

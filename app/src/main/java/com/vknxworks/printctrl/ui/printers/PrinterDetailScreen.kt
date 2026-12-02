@@ -446,7 +446,7 @@ private fun JobSection(p: LivePrinter, client: BambuddyClient?, phase: PrintPhas
                 if (minutes in 0..(7 * 24 * 60)) facts += stringResource(R.string.elapsed_value, formatMinutes(context, minutes))
             }
             val pct = (s.progress ?: 0.0).roundToInt().coerceIn(0, 100)
-            val ink = CtrlColors.OnAccent
+            val ink = CtrlColors.Text
             // The job is the most important thing on this page: the accent hero card with the progress as a giant number.
             CtrlHeroCard(
                 label = s.stgCurName?.takeIf { it.isNotBlank() && phase.isActive } ?: stringResource(R.string.printer),

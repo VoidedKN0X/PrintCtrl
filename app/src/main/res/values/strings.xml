@@ -786,4 +786,7 @@
     <string name="vendor_empty_spool">Empty spool %1$d g</string>
     <string name="no_vendors">No manufacturers yet</string>
     <string name="no_vendors_body">They\'re added with new filaments.</string>
+    <string name="pulse_appearance">Appearance</string>
+    <string name="pulse_wallpaper">Colour from wallpaper</string>
+    <string name="pulse_wallpaper_subtitle">Use your wallpaper\'s colour as the accent instead of this app\'s own</string>
 </resources>

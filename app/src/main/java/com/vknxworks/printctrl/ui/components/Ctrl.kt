@@ -268,7 +268,7 @@ fun CtrlCard(
     color: Color = CtrlColors.Surface,
     contentColor: Color = CtrlColors.OnSurface,
     border: BorderStroke? = CardBorder,
-    contentPadding: PaddingValues = PaddingValues(16.dp),
+    contentPadding: PaddingValues = PaddingValues(vertical = 16.dp),
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(10.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -276,7 +276,7 @@ fun CtrlCard(
         shape = shape,
         color = color,
         contentColor = contentColor,
-        border = border,
+        border = null,
         modifier = modifier.clip(shape).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) {
         Column(Modifier.padding(contentPadding), verticalArrangement = verticalArrangement, content = content)
@@ -299,24 +299,24 @@ fun CtrlHeroCard(
         modifier = modifier,
         onClick = onClick,
         shape = CtrlShapes.Hero,
-        color = CtrlColors.Accent,
-        contentColor = CtrlColors.OnAccent,
+        color = Color.Transparent,
+        contentColor = CtrlColors.Text,
         border = null,
         contentPadding = PaddingValues(18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                label.uppercase(),
+                label,
                 style = CtrlType.LabelStrong,
-                color = CtrlColors.OnAccent,
+                color = CtrlColors.Text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
             if (trailingLabel != null) {
                 Spacer(Modifier.width(10.dp))
-                Text(trailingLabel.uppercase(), style = CtrlType.LabelStrong, color = CtrlColors.OnAccent, maxLines = 1)
+                Text(trailingLabel, style = CtrlType.LabelStrong, color = CtrlColors.Text, maxLines = 1)
             }
         }
         content()
@@ -325,7 +325,7 @@ fun CtrlHeroCard(
 
 /** Giant readout: "42%" with a smaller unit. */
 @Composable
-fun HeroNumber(value: String, unit: String? = null, color: Color = CtrlColors.OnAccent, modifier: Modifier = Modifier) {
+fun HeroNumber(value: String, unit: String? = null, color: Color = CtrlColors.Text, modifier: Modifier = Modifier) {
     Text(
         buildAnnotatedString {
             append(value)
