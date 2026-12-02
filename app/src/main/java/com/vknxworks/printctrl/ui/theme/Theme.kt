@@ -205,8 +205,8 @@ private fun CtrlPalette.scheme(): ColorScheme {
     )
 }
 
-private val DarkScheme = CtrlColors.Dark.scheme()
-private val LightScheme = CtrlColors.Light.scheme()
+private val DarkScheme get() = CtrlColors.Dark.scheme()
+private val LightScheme get() = CtrlColors.Light.scheme()
 
 /** Instrument Sans: all UI text and headings (SIL OFL 1.1, bundled). */
 val InstrumentSans = FontFamily(
