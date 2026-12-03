@@ -1,4 +1,5 @@
 package com.vknxworks.printctrl.ui.nav
+import com.vknxworks.printctrl.ui.theme.islandSource
 
 import com.vknxworks.printctrl.ui.theme.pulseBackground
 import com.vknxworks.printctrl.ui.theme.PulseStatusBar
@@ -249,7 +250,7 @@ private fun PhoneLayout(
 
 @Composable
 private fun AppNavHost(navController: NavHostController, start: Tab) {
-    NavHost(navController, startDestination = start.route) {
+    NavHost(navController, startDestination = start.route, modifier = Modifier.islandSource()) {
         composable<PrintersRoute> { PrintersScreen() }
         composable<QueueRoute> { com.vknxworks.printctrl.ui.queue.QueueScreen() }
         composable<ArchiveRoute> { com.vknxworks.printctrl.ui.archive.ArchiveScreen() }

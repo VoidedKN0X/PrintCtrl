@@ -1,4 +1,5 @@
 package com.vknxworks.printctrl.ui.components
+import com.vknxworks.printctrl.ui.theme.glass
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.vknxworks.printctrl.ui.theme.PulseColors
@@ -118,7 +119,7 @@ fun Group(
             shape = CtrlShapes.Card,
             color = Color.Transparent,
             border = null,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().glass(),
         ) {
             Column {
                 val scope = this

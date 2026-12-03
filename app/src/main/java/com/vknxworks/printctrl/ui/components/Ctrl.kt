@@ -1,4 +1,9 @@
 package com.vknxworks.printctrl.ui.components
+import com.vknxworks.printctrl.ui.theme.islandToggle
+import com.vknxworks.printctrl.ui.theme.islandTrack
+import com.vknxworks.printctrl.ui.theme.islandBar
+import com.vknxworks.printctrl.ui.theme.islandInset
+import com.vknxworks.printctrl.ui.theme.glass
 
 import androidx.compose.ui.draw.shadow
 import com.vknxworks.printctrl.ui.theme.PulseColors
@@ -275,12 +280,12 @@ fun CtrlCard(
 ) {
     Surface(
         shape = shape,
-        color = color,
+        color = if (color == CtrlColors.Surface) Color.Transparent else color,
         contentColor = contentColor,
         border = null,
-        modifier = modifier.clip(shape).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+        modifier = modifier.then(if (color == CtrlColors.Surface || color == Color.Transparent) Modifier.glass() else Modifier).clip(shape).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) {
-        Column(Modifier.padding(contentPadding), verticalArrangement = verticalArrangement, content = content)
+        Column(Modifier.padding(contentPadding).islandInset(contentPadding), verticalArrangement = verticalArrangement, content = content)
     }
 }
 
@@ -385,18 +390,18 @@ fun CtrlSwitch(
     enabled: Boolean = true,
 ) {
     val track by animateColorAsState(if (checked) CtrlColors.Accent else CtrlColors.SwitchOff, label = "switch-track")
-    val knob by animateColorAsState(if (checked) CtrlColors.OnAccent else CtrlColors.SwitchOffKnob, label = "switch-knob")
-    val x by animateDpAsState(if (checked) 20.dp else 0.dp, label = "switch-knob-x")
+    val knob by animateColorAsState(if (checked) Color.White else CtrlColors.SwitchOffKnob, label = "switch-knob")
+    val x by animateDpAsState(if (checked) 20.dp else 0.dp, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = androidx.compose.animation.core.Spring.StiffnessMedium), label = "switch-knob-x")
     val shape = RoundedCornerShape(percent = 50)
     Box(
         modifier
             .size(width = 52.dp, height = 32.dp)
             .alpha(if (enabled) 1f else 0.4f)
             .clip(shape)
-            .background(track)
+            .islandTrack(checked, track)
             .then(
                 if (onCheckedChange != null) {
-                    Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+                    Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = islandToggle(onCheckedChange))
                 } else {
                     Modifier
                 },
@@ -577,7 +582,7 @@ fun CtrlBottomBar(
                 .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
                 .height(60.dp)
                 .clip(RoundedCornerShape(percent = 50))
-                .background(PulseColors.Bar)
+                .islandBar(shape)
                 .padding(horizontal = 6.dp)
                 .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
@@ -591,7 +596,7 @@ fun CtrlBottomBar(
                         .height(48.dp)
                         .widthIn(min = 48.dp)
                         .clip(itemShape)
-                        .background(if (selected) PulseColors.Strong else Color.Transparent)
+                        .background(if (selected) PulseColors.TabFill else Color.Transparent)
                         .selectable(
                             selected = selected,
                             onClick = {
@@ -610,7 +615,7 @@ fun CtrlBottomBar(
                     Icon(
                         if (selected) item.selectedIcon else item.icon,
                         contentDescription = if (selected) null else item.label,
-                        tint = if (selected) PulseColors.OnStrong else CtrlColors.Muted,
+                        tint = if (selected) PulseColors.TabInk else CtrlColors.Muted,
                         modifier = Modifier.size(20.dp),
                     )
                     if (selected) {
@@ -618,7 +623,7 @@ fun CtrlBottomBar(
                         Text(
                             item.label,
                             style = TextStyle(fontFamily = SystemSans, fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
-                            color = PulseColors.OnStrong,
+                            color = PulseColors.TabInk,
                             maxLines = 1,
                         )
                     }
