@@ -148,7 +148,7 @@ private fun PrinterDetail(p: LivePrinter, client: BambuddyClient?, confirmStop: 
     // Easter egg: watch a print finish with the app open and the oven goes ding.
     val dingEgg = rememberEgg()
     val ding = stringResource(R.string.egg_ding)
-    var wasActive by remember(printerId) { mutableStateOf<Boolean?>(null) }
+    var wasActive by remember(p.id) { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(phase) {
         if (wasActive == true && phase == PrintPhase.FINISHED) dingEgg.fire(ding, EggKind.Gold)
         if (phase != PrintPhase.UNKNOWN) wasActive = phase.isActive
