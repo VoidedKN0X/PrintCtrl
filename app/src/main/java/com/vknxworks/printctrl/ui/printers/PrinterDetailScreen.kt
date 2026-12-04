@@ -1,4 +1,6 @@
 package com.vknxworks.printctrl.ui.printers
+import com.vknxworks.printctrl.ui.theme.EggKind
+import com.vknxworks.printctrl.ui.theme.rememberEgg
 
 import com.vknxworks.printctrl.ui.theme.pulseBackground
 import android.widget.Toast
@@ -143,6 +145,14 @@ private fun PrinterDetail(p: LivePrinter, client: BambuddyClient?, confirmStop: 
     val scope = rememberCoroutineScope()
     val s = p.status
     val phase = s?.phase ?: PrintPhase.UNKNOWN
+    // Easter egg: watch a print finish with the app open and the oven goes ding.
+    val dingEgg = rememberEgg()
+    val ding = stringResource(R.string.egg_ding)
+    var wasActive by remember(printerId) { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(phase) {
+        if (wasActive == true && phase == PrintPhase.FINISHED) dingEgg.fire(ding, EggKind.Gold)
+        if (phase != PrintPhase.UNKNOWN) wasActive = phase.isActive
+    }
     val spoolman by c.spoolman.collectAsStateWithLifecycle()
     var setTarget by remember { mutableStateOf<String?>(null) }
     var slotSheet by remember { mutableStateOf<Pair<Int, Int>?>(null) }
