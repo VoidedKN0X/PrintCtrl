@@ -240,7 +240,7 @@ private fun PhoneLayout(
                     .align(Alignment.BottomCenter)
                     .onSizeChanged { overlayHeight = with(density) { it.height.toDp() } },
             ) {
-                Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 28.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 12.dp), contentAlignment = Alignment.Center) {
                     CtrlBottomBar(items = items, selectedIndex = selectedIndex, onSelect = onSelect, modifier = Modifier.widthIn(max = 480.dp))
                 }
             }
