@@ -1,4 +1,5 @@
 package com.vknxworks.printctrl.ui.setup
+import com.vknxworks.printctrl.ui.components.NoAutofill
 
 import com.vknxworks.printctrl.ui.theme.pulseBackground
 import com.vknxworks.printctrl.ui.theme.CtrlShapes
@@ -353,6 +354,7 @@ fun ServerSetupScreen(kind: ServerKind, onDone: () -> Unit, onCancel: (() -> Uni
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            NoAutofill(enabled = isBambuddy) // An API key isn't a login to save in a password manager.
             if (isBambuddy) {
                 Field(
                     apiKey, { apiKey = it },

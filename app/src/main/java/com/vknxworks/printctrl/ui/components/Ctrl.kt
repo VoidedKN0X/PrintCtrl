@@ -576,7 +576,9 @@ fun CtrlBottomBar(
     val haptics = LocalHapticFeedback.current
     val shape = RoundedCornerShape(percent = 50)
     // Pulse: a floating pill only as wide as its tabs, centred, translucent, with a soft shadow.
-    Box(modifier.fillMaxWidth().padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
+    // The 20 dp gutters come from where the bar is placed (AppRoot), not again here: at large text they're room for
+    // the selected tab's label.
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Row(
             Modifier
                 .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
@@ -592,7 +594,9 @@ fun CtrlBottomBar(
                 val selected = i == selectedIndex
                 val itemShape = RoundedCornerShape(percent = 50)
                 Row(
-                    Modifier
+                    // The selected tab's label gives way first (big fonts, display size, long translations): the
+                    // other tabs keep their 48 dp and are never squeezed out of the bar.
+                    (if (selected) Modifier.weight(1f, fill = false) else Modifier)
                         .height(48.dp)
                         .widthIn(min = 48.dp)
                         .clip(itemShape)
@@ -618,13 +622,19 @@ fun CtrlBottomBar(
                         tint = if (selected) PulseColors.TabInk else CtrlColors.Muted,
                         modifier = Modifier.size(20.dp),
                     )
-                    if (selected) {
+                    // The label only when it fits whole (a cut-off "Vi…" helps nobody); the tab keeps its name for
+                    // TalkBack either way.
+                    var labelFits by remember(item.label) { mutableStateOf(true) }
+                    if (selected && labelFits) {
                         Spacer(Modifier.width(8.dp))
                         Text(
                             item.label,
                             style = TextStyle(fontFamily = SystemSans, fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
                             color = PulseColors.TabInk,
                             maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Clip,
+                            onTextLayout = { if (it.hasVisualOverflow) labelFits = false },
                         )
                     }
                 }

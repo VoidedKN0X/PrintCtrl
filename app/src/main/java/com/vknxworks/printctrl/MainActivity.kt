@@ -22,8 +22,17 @@ import com.vknxworks.printctrl.ui.nav.AppRoot
 import com.vknxworks.printctrl.ui.theme.PrintCtrlTheme
 
 class MainActivity : ComponentActivity() {
+    private val handledIntents = HandledIntents()
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        handledIntents.save(outState)
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Debug builds only (QA on a phone with a password manager): no autofill pop-ups over the test's fields.
+        // Release builds keep the normal autofill behaviour.
+        if (BuildConfig.DEBUG) window.decorView.importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         // A blank Recents card until the settings have been read ("Hide in recent apps" below).
         setRecentsScreenshotEnabled(false)
         // Bar icons follow the device theme (light icons when dark, dark icons when light).
@@ -32,7 +41,10 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
         )
         val c = container
-        if (savedInstanceState == null) handle(intent)
+        if (handledIntents.shouldTake(savedInstanceState, intent)) {
+            handledIntents.taken(intent)
+            handle(intent)
+        }
         setContent {
             val settings by c.settings.settings.collectAsStateWithLifecycle()
             // Ctrl / Signal follows the device's dark or light setting; the bar icons switch with it.
@@ -63,6 +75,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        handledIntents.taken(intent)
         handle(intent)
     }
 
