@@ -283,7 +283,7 @@ private fun LibraryList(
                         TextButton(onClick = { onFolder(null) }) { Text(stringResource(R.string.library_root)) }
                         path.forEach { f ->
                             Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            TextButton(onClick = { onFolder(f.id) }, enabled = f.id != folderId) { Text(f.name, maxLines = 1) }
+                            TextButton(onClick = { onFolder(f.id) }, enabled = f.id != folderId) { Text(f.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         }
                     }
                 }

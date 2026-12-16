@@ -324,7 +324,7 @@ private fun QueueRow(
                 )
                 status?.let { Text(it.uppercase(), style = com.vknxworks.printctrl.ui.theme.CtrlType.Status, color = MaterialTheme.colorScheme.primary) }
                 item.waitingReason?.takeIf { it.isNotBlank() && !printing }?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
             if (!printing) {

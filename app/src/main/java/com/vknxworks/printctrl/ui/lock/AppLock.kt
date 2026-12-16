@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.lock
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.printctrl.ui.theme.pulseBackground
 import android.app.Activity
 import android.app.KeyguardManager
@@ -735,7 +736,7 @@ private fun PinPadScreen(
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = if (enabled && showConfirm) CtrlColors.OnAccent else CtrlColors.Stopped.copy(alpha = 0.5f),
-                                maxLines = 1,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.bodyLarge.fontSize * 0.6f, maxFontSize = MaterialTheme.typography.bodyLarge.fontSize, stepSize = 1.sp),
                             )
                         }
                     }

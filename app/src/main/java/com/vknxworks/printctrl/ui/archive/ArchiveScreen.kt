@@ -469,7 +469,7 @@ private fun WeekBars(weeks: List<Pair<LocalDate, Int>>) {
                         .clip(MaterialTheme.shapes.extraSmall)
                         .background(com.vknxworks.printctrl.ui.theme.CtrlColors.Accent),
                 )
-                Text(week.format(fmt), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                Text(week.format(fmt), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

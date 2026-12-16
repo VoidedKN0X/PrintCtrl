@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.printers
 
+import androidx.compose.foundation.layout.heightIn
 import com.vknxworks.printctrl.ui.theme.CtrlHeroRing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -124,13 +125,14 @@ fun PrintersScreen() {
                     Box(Modifier.fillMaxWidth().height(320.dp)) { LoadingView() }
                 }
                 state.printers.isEmpty() && error != null -> item(key = "error", span = { GridItemSpan(maxLineSpan) }) {
-                    Box(Modifier.fillMaxWidth().height(420.dp)) {
-                        ErrorView(error.friendlyMessage(context)) { refreshing = true }
+                    // The grid already keeps clear of the bottom bar: the message takes the height it needs.
+                    Box(Modifier.fillMaxWidth().heightIn(min = 420.dp)) {
+                        androidx.compose.runtime.CompositionLocalProvider(LocalBottomClearance provides 0.dp) { ErrorView(error.friendlyMessage(context)) { refreshing = true } }
                     }
                 }
                 state.printers.isEmpty() -> item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
-                    Box(Modifier.fillMaxWidth().height(420.dp)) {
-                        MessageView(Icons.Outlined.Print, stringResource(R.string.printers_empty), stringResource(R.string.printers_empty_body))
+                    Box(Modifier.fillMaxWidth().heightIn(min = 420.dp)) {
+                        androidx.compose.runtime.CompositionLocalProvider(LocalBottomClearance provides 0.dp) { MessageView(Icons.Outlined.Print, stringResource(R.string.printers_empty), stringResource(R.string.printers_empty_body)) }
                     }
                 }
                 else -> {
@@ -196,7 +198,7 @@ private fun HeroPrinterCard(p: LivePrinter, s: PrinterStatus, phase: PrintPhase,
             CtrlHeroRing(pct / 100f) {
                 HeroNumber(pct.toString(), "%")
                 val left = s.remainingTime
-                if (left != null) Text(formatMinutes(context, left), style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1)
+                if (left != null) Text(formatMinutes(context, left), style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             val left = s.remainingTime
             if (left != null && left > 0) {

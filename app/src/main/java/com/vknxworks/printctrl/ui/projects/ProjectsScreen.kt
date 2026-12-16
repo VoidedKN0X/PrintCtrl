@@ -116,7 +116,7 @@ private fun ProjectList(api: BambuddyClient) {
                     selected = i == filterIndex,
                     onClick = { filterIndex = i },
                     shape = SegmentedButtonDefaults.itemShape(i, ProjectFilter.entries.size, baseShape = CtrlShapes.Control),
-                ) { Text(stringResource(f.label), maxLines = 1) }
+                ) { Text(stringResource(f.label), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
         when (val s = loader.state) {

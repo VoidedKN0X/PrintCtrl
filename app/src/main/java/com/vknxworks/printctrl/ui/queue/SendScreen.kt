@@ -294,7 +294,7 @@ private fun PrintForm(api: BambuddyClient, fileId: Int, archive: Boolean, name: 
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Thumb(if (p.hasThumbnail) api.plateThumbnailUrl(fileId, p.index, archive) else null, Modifier.size(80.dp))
-                        Text(p.name?.takeIf { it.isNotBlank() } ?: stringResource(R.string.plate_n, p.index), style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                        Text(p.name?.takeIf { it.isNotBlank() } ?: stringResource(R.string.plate_n, p.index), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

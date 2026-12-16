@@ -124,7 +124,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier, color: Color = Ctr
 @Composable
 fun StatusTag(text: String, color: Color, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Text(text.uppercase(), style = CtrlType.Status, color = color, maxLines = 1)
+        Text(text.uppercase(), style = CtrlType.Status, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.width(8.dp))
         StatusDot(color)
     }
@@ -322,7 +322,7 @@ fun CtrlHeroCard(
             )
             if (trailingLabel != null) {
                 Spacer(Modifier.width(10.dp))
-                Text(trailingLabel, style = CtrlType.LabelStrong, color = CtrlColors.OnSurface, maxLines = 1)
+                Text(trailingLabel, style = CtrlType.LabelStrong, color = CtrlColors.OnSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         content()
