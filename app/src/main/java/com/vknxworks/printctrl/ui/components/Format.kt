@@ -57,8 +57,23 @@ fun formatAt(context: Context, epochMs: Long): String {
 }
 
 /** An amount in [currency] (ISO code) the way the phone writes money: "€ 12,50", "$12.50". */
-fun formatMoney(amount: Double, currency: String?): String {
-    val fmt = java.text.NumberFormat.getCurrencyInstance(java.util.Locale.getDefault())
+fun formatMoney(amount: Double, currency: String?): String = formatMoney(amount, currency, java.util.Locale.getDefault())
+
+/**
+ * [formatMoney] for [locale]. Money takes the decimal and grouping marks of the locale's plain numbers: Android's
+ * English (Belgium) data, for one, formats money as "€1,649.80" while its numbers read "1.649,8".
+ */
+fun formatMoney(amount: Double, currency: String?, locale: java.util.Locale): String {
+    val fmt = java.text.NumberFormat.getCurrencyInstance(locale)
+    val plain = (java.text.NumberFormat.getNumberInstance(locale) as? java.text.DecimalFormat)?.decimalFormatSymbols
+    if (fmt is java.text.DecimalFormat && plain != null) {
+        fmt.decimalFormatSymbols = fmt.decimalFormatSymbols.apply {
+            monetaryDecimalSeparator = plain.decimalSeparator
+            decimalSeparator = plain.decimalSeparator
+            groupingSeparator = plain.groupingSeparator
+            monetaryGroupingSeparator = plain.groupingSeparator
+        }
+    }
     val cur = currency?.let { runCatching { java.util.Currency.getInstance(it.uppercase()) }.getOrNull() }
     if (cur == null) return "%.2f".format(amount)
     fmt.currency = cur
