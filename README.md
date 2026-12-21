@@ -177,6 +177,10 @@ While the lock, PIN or server setup screen or a "can't be undone" confirmation i
 
 **Google-free.** No Google Play services, Firebase, ML Kit or other Google libraries: QR codes and labels are read on the phone with open-source code. Nothing ever goes to Google. Every build checks its dependencies for them, and release builds write nothing about you to the phone's log.
 
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/PrintCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
+
 ## How PrintCtrl is made
 
 PrintCtrl is a one-person project by VoidedKN0X (VKNXWorks). Much of the code is written with the help of AI (Claude, by Anthropic). I decide what the app does, review the changes and use the app myself. Every change is listed in the [changelog](CHANGELOG.md), and you can read every line of code here.
