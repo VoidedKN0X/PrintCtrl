@@ -88,8 +88,11 @@ class PrintersRepository(
      */
     @Synchronized
     fun acquire(holder: String) {
+        val back = holder == UI && job?.isActive == true && UI !in holders
         holders += holder
         start()
+        // Off the screen the updates were read less often: catch up at once.
+        if (back) refresh()
     }
 
     @Synchronized
@@ -112,6 +115,8 @@ class PrintersRepository(
     }
 
     private fun stop() {
+        waitJob?.cancel()
+        waiting.clear()
         job?.cancel()
         job = null
         _state.update { it.copy(live = false) }
@@ -133,7 +138,7 @@ class PrintersRepository(
                 // No live updates: poll instead.
                 select<Unit> {
                     refreshRequests.onReceive { }
-                    onTimeout(10_000) { }
+                    onTimeout(if (onScreen) 10_000 else BACKGROUND_POLL_MS) { }
                 }
                 continue
             }
@@ -145,7 +150,7 @@ class PrintersRepository(
                     val again = select<Boolean> {
                         closed.onAwait { false }
                         refreshRequests.onReceive { true }
-                        onTimeout(60_000) { true }
+                        onTimeout(if (onScreen) 60_000 else BACKGROUND_REFRESH_MS) { true }
                     }
                     if (again) refreshAll(client)
                 }
@@ -204,7 +209,7 @@ class PrintersRepository(
                 }
 
                 override fun onMessage(webSocket: WebSocket, text: String) {
-                    handleMessage(client, text)
+                    if (onScreen || !isStatusMessage(text)) handleMessage(client, text) else later(client, text)
                 }
 
                 override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
@@ -228,6 +233,40 @@ class PrintersRepository(
             ws.cancel()
             null
         }
+    }
+
+    /** The app is on screen: every update is shown as it comes. */
+    private val onScreen: Boolean @Synchronized get() = UI in holders
+
+    /** The newest status message per printer that hasn't been read yet, and the wait before they are. */
+    private val waiting = ConcurrentHashMap<Int, String>()
+    private var waitJob: Job? = null
+
+    /**
+     * Off the screen only the progress notification and the widget use the live updates, and Bambuddy sends one
+     * about every second. Only the newest one per printer is read, once every [BACKGROUND_READ_MS]. A print that
+     * starts, ends or is paused has its own message or changes the state's text, and is read at once.
+     */
+    @Synchronized
+    private fun later(client: BambuddyClient, text: String) {
+        val key = messagePrinterId(text) ?: return handleMessage(client, text)
+        val state = messageState(text)
+        if (state != null && lastState.put(key, state).let { it != null && it != state }) {
+            waiting.remove(key)
+            return handleMessage(client, text)
+        }
+        waiting[key] = text
+        if (waitJob?.isActive == true) return
+        waitJob = scope.launch {
+            delay(BACKGROUND_READ_MS)
+            readWaiting(client)
+        }
+    }
+
+    private val lastState = ConcurrentHashMap<Int, String>()
+
+    private fun readWaiting(client: BambuddyClient) {
+        waiting.keys.toList().forEach { k -> waiting.remove(k)?.let { handleMessage(client, it) } }
     }
 
     private fun handleMessage(client: BambuddyClient, text: String) {
@@ -293,7 +332,19 @@ class PrintersRepository(
     }
 
     companion object {
+        const val UI = "ui"
         private const val CLOSE_UNAUTHORIZED = 4401
+        private const val BACKGROUND_READ_MS = 20_000L
+        private const val BACKGROUND_POLL_MS = 60_000L
+        private const val BACKGROUND_REFRESH_MS = 5 * 60_000L
+
+        private val STATUS_TYPE = Regex("\"type\"\\s*:\\s*\"printer_status\"")
+        private val PRINTER_ID = Regex("\"printer_id\"\\s*:\\s*(\\d+)")
+        private val STATE = Regex("\"state\"\\s*:\\s*\"([A-Z_]+)\"")
+        internal fun isStatusMessage(text: String) = STATUS_TYPE.containsMatchIn(text)
+        internal fun messagePrinterId(text: String): Int? = PRINTER_ID.find(text)?.groupValues?.get(1)?.toIntOrNull()
+        /** The printer's state in a status message, without reading the whole message. */
+        internal fun messageState(text: String): String? = STATE.find(text)?.groupValues?.get(1)
         private const val SAMPLE_EVERY_MS = 2_000L
         const val HISTORY_MS = 15 * 60 * 1000L
 

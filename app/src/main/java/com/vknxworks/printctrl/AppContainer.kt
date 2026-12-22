@@ -317,11 +317,11 @@ class AppContainer(val context: Context) {
                 override fun onStart(owner: LifecycleOwner) {
                     backgroundLockJob?.cancel()
                     AppLock.onForeground(vault.enabled, settings.settings.value.lockTimeout.millis)
-                    printers.acquire("ui")
+                    printers.acquire(PrintersRepository.UI)
                 }
 
                 override fun onStop(owner: LifecycleOwner) {
-                    printers.release("ui")
+                    printers.release(PrintersRepository.UI)
                     AppLock.onBackground(vault.enabled, settings.settings.value.lockTimeout.millis)
                     scheduleBackgroundLock(settings.settings.value.lockTimeout.millis)
                 }

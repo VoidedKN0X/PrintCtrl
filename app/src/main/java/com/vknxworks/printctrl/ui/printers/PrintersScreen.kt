@@ -208,7 +208,7 @@ private fun HeroPrinterCard(p: LivePrinter, s: PrinterStatus, phase: PrintPhase,
             val left = s.remainingTime
             if (left != null && left > 0) {
                 Text(
-                    formatClock(context, System.currentTimeMillis() + left * 60_000L),
+                    stringResource(R.string.eta_value, formatAt(context, System.currentTimeMillis() + left * 60_000L)),
                     style = CtrlType.Data,
                     color = CtrlColors.Muted,
                     modifier = Modifier.padding(top = 8.dp),

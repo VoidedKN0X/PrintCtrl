@@ -115,7 +115,7 @@ object Notifier {
      * camera pictures (not only on the lock screen), since the app lock keeps them private from whoever
      * holds the phone. Read from the vault itself, so this also holds for a push that starts PrintCtrl.
      */
-    private fun hideNames(context: Context): Boolean = runCatching { context.container.vault.enabled }.getOrDefault(false)
+    internal fun hideNames(context: Context): Boolean = runCatching { context.container.vault.enabled }.getOrDefault(false)
 
     /**
      * A button that changes the printer (pause, resume): Android asks to unlock the phone first. With the

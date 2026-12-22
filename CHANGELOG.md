@@ -4,6 +4,15 @@ What changed in each PrintCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.0 (2026-12-22)
+
+### Changed
+- **PrintCtrl works much less in the background while something prints.** Off the screen it reads the printers' updates once every 20 seconds instead of every second, and only redraws the progress notification when something in it changed. A pause, a stop or the end of a print still shows at once.
+- PrintCtrl no longer stays awake for the progress notification when Android's notifications are off for it.
+- The progress notification's background work now really stops a minute after the last print. With a printer switched on it could go on for as long as the printer sent its temperatures.
+- The time under the ring now says what it is: when the print is done.
+- The name at the top is written like in the other Ctrl apps.
+
 ## v1.19.0 (2026-12-22)
 
 Checked on a phone against stand-in Bambuddy and Spoolman servers before this release was published: the widget on the home screen with a running print, without one and with "Hide in widgets" on. The Push app row was only tested without a phone: it needs two push apps.

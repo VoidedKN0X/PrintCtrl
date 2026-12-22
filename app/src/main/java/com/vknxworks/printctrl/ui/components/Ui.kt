@@ -82,7 +82,7 @@ fun ScreenTopBar(
 }
 
 /**
- * Main tabs: the PRINT/CTRL wordmark and profile picture on top, then a mono label and the tab's
+ * Main tabs: the wordmark and profile picture on top, then a mono label and the tab's
  * big title underneath. [trailing] holds the tab's own actions, next to the profile picture.
  */
 @Composable

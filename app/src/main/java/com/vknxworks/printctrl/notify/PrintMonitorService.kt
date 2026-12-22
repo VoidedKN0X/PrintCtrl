@@ -19,8 +19,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.roundToInt
 
 /**
  * Keeps the live connection to Bambuddy open while a print runs, and shows an ongoing notification per
@@ -33,6 +36,7 @@ class PrintMonitorService : Service() {
     private val pictures = ConcurrentHashMap<Int, Bitmap>()
     private val pictureJobs = ConcurrentHashMap<Int, Job>()
     private var shown = emptySet<Int>()
+    private val drawn = HashMap<Int, List<Any?>>()
     private var foregroundId = 0
     private var foregroundNotification: Notification? = null
     private var started = false
@@ -86,17 +90,20 @@ class PrintMonitorService : Service() {
     private suspend fun watch() {
         val c = container
         launchTicker()
-        kotlinx.coroutines.flow.combine(c.printers.state, c.settings.settings) { state, settings -> state to settings }
-            .collectLatest { (state, settings) ->
-                if (!settings.progressNotification) {
+        combine(c.printers.state, c.settings.settings) { state, settings ->
+            state.printers.filter { it.status?.phase?.isActive == true } to settings.progressNotification
+        }
+            // An idle printer keeps sending its temperatures; those must not start the wait below again each time.
+            .distinctUntilChanged()
+            .collectLatest { (active, wanted) ->
+                // Turned off here or in Android's settings: nothing to show, so nothing to stay awake for.
+                if (!wanted || !Notifier.canPost(this@PrintMonitorService)) {
                     stopSelfResult(lastStartId)
                     return@collectLatest
                 }
-                val active = state.printers.filter { it.status?.phase?.isActive == true }
                 render(active)
                 if (active.isEmpty()) {
-                    // Wait a little in case the state flickers between jobs, then stop. A new state
-                    // arriving first cancels this.
+                    // Wait a little in case the state flickers between jobs, then stop. A new print cancels this.
                     stopWhenIdle()
                 }
             }
@@ -117,6 +124,11 @@ class PrintMonitorService : Service() {
         val ids = active.map { it.id }.toSet()
         active.forEachIndexed { i, p ->
             ensurePicture(p)
+            // Temperatures and fans change all the time, but the notification doesn't show them.
+            val content = p.shownContent()
+            val inPlace = i > 0 || foregroundId == Notifier.progressId(p.id)
+            if (inPlace && p.id in shown && drawn[p.id] == content) return@forEachIndexed
+            drawn[p.id] = content
             val n = Notifier.progress(this, p, pictures[p.id])
             if (i == 0) {
                 // The first running printer carries the service.
@@ -143,9 +155,16 @@ class PrintMonitorService : Service() {
             if (Notifier.progressId(id) != foregroundId) nm.cancel(Notifier.progressId(id))
             pictureJobs.remove(id)?.cancel()
             pictures.remove(id)
+            drawn.remove(id)
         }
         shown = ids
     }
+
+    /** All the notification shows; the minute is in it for the "done at" time. */
+    private fun LivePrinter.shownContent(): List<Any?> = listOf(
+        name, status?.phase, status?.progress?.roundToInt(), status?.layerNum, status?.totalLayers, status?.remainingTime, status?.jobName,
+        pictures[id]?.let { System.identityHashCode(it) }, Notifier.hideNames(this@PrintMonitorService), System.currentTimeMillis() / 60_000,
+    )
 
     /** A camera picture for the notification, refreshed every two minutes while the print runs. */
     private fun ensurePicture(p: LivePrinter) {

@@ -250,8 +250,6 @@ private val AppTypography = Typography(
 
 /** Ctrl type that Material's scale has no slot for. Mono labels are written in capitals by [SectionLabel]-style callers. */
 object CtrlType {
-    /** "PRINT/CTRL" in the top bar. */
-    val Wordmark = TextStyle(fontFamily = SystemSans, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.em)
     /** Section headers and small data labels, in capitals. */
     val Label = TextStyle(fontFamily = SystemSans, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Normal, letterSpacing = 0.em)
     val LabelStrong = Label.copy(fontWeight = FontWeight.SemiBold)

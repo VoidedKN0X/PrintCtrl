@@ -136,18 +136,13 @@ fun StatusDot(color: Color, modifier: Modifier = Modifier) {
     Box(modifier.size(8.dp).clip(CtrlShapes.Dot).background(color))
 }
 
-/** "PRINT/CTRL": the wordmark, with the slash in the accent colour. */
+/** The app's name in the top bar. */
 @Composable
-fun Wordmark(name: String = "PRINT", modifier: Modifier = Modifier) {
+fun Wordmark(modifier: Modifier = Modifier) {
     Text(
-        buildAnnotatedString {
-            append(name)
-            withStyle(SpanStyle(color = CtrlColors.AccentText)) { append("/") }
-            append("CTRL")
-        },
-        style = CtrlType.Wordmark,
-        color = CtrlColors.OnSurface,
-        modifier = modifier,
+        androidx.compose.ui.res.stringResource(com.vknxworks.printctrl.R.string.app_name), modifier = modifier,
+        style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
     )
 }
 
