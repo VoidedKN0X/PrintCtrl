@@ -14,8 +14,8 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 <p>
 <img src=".github/assets/screenshots/1-printers.png" width="200" alt="Printers">
-<img src=".github/assets/screenshots/2-archive.png" width="200" alt="Archive">
-<img src=".github/assets/screenshots/3-queue.png" width="200" alt="Queue">
+<img src=".github/assets/screenshots/2-queue.png" width="200" alt="Queue">
+<img src=".github/assets/screenshots/3-archive.png" width="200" alt="Archive">
 <img src=".github/assets/screenshots/4-spools.png" width="200" alt="Spools">
 </p>
 
