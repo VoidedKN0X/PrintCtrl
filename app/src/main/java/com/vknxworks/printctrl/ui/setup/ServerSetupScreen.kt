@@ -139,6 +139,14 @@ fun ServerSetupScreen(kind: ServerKind, onDone: () -> Unit, onCancel: (() -> Uni
                 val pass = password.ifEmpty { if (passwordSaved && user != null) existing?.passwordPlain() else null }
                 val typed = listOf(address, second).map { it.trim() }.filter { it.isNotEmpty() }
                 val urls = typed.map { normalize(it) ?: throw IOException(context.getString(R.string.setup_bad_address, it)) }
+                // A plain HTTP address that wasn't in use before: only on your own network (home, VPN), never
+                // across the internet. Addresses of servers saved earlier keep working.
+                for (u in urls) if (!u.isHttps && !CleartextPolicy.isAllowed(u)) {
+                    if (!withContext(Dispatchers.IO) { com.vknxworks.printctrl.data.net.PrivateHosts.isPrivateHost(u.host) }) {
+                        throw IOException(context.getString(R.string.http_public_refused, u.host))
+                    }
+                    CleartextPolicy.allowServer(u.toString())
+                }
                 val summaries = mutableListOf<String>()
                 val failures = mutableListOf<String>()
                 urls.forEachIndexed { i, url ->
@@ -208,7 +216,7 @@ fun ServerSetupScreen(kind: ServerKind, onDone: () -> Unit, onCancel: (() -> Uni
             },
         ) {
             offerHttp = null
-            CleartextPolicy.allowServer(offer.httpUrl)
+            // attempt() checks that a new plain HTTP address is on your own network before it is used.
             if (offer.index == 0) address = offer.httpUrl else second = offer.httpUrl
             attempt()
         }
@@ -428,7 +436,6 @@ private fun normalize(text: String): HttpUrl? {
     val t = text.trim().trimEnd('/')
     val withScheme = if (hasScheme(t)) t else "https://$t"
     val url = withScheme.toHttpUrlOrNull() ?: return null
-    if (!url.isHttps) CleartextPolicy.allowServer(url.toString())
     return url.newBuilder().query(null).fragment(null).build()
 }
 

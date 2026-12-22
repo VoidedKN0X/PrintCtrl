@@ -1,0 +1,15 @@
+# The permissions PrintCtrl's release APK asks for (checked in CI by .github/scripts/check-permissions.sh).
+# A change here needs a line in the README's permissions section too.
+android.permission.ACCESS_NETWORK_STATE  # knowing whether there is a connection before trying
+android.permission.CAMERA  # scanning QR codes / taking pictures in the app
+android.permission.FOREGROUND_SERVICE  # work that keeps running with a visible notification
+android.permission.FOREGROUND_SERVICE_SPECIAL_USE  # the kind of foreground service the app runs (special use)
+android.permission.HIDE_OVERLAY_WINDOWS  # no floating windows of other apps over the lock and PIN screens
+android.permission.INTERNET  # talking to the servers you set up
+android.permission.NFC  # reading NFC for the features that use it
+android.permission.POST_NOTIFICATIONS  # showing the app's notifications
+android.permission.POST_PROMOTED_NOTIFICATIONS  # the live-progress notification (a running timer, a print job)
+android.permission.RECEIVE_BOOT_COMPLETED  # setting alarms, reminders and checks again after a restart
+android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS  # asking to run in the background for notifications
+android.permission.USE_BIOMETRIC  # fingerprint unlock of the app lock
+android.permission.WAKE_LOCK  # finishing background work before the phone sleeps

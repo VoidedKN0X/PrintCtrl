@@ -52,6 +52,7 @@
     <string name="setup_ok_spoolman">Verbonden met Spoolman %1$s.</string>
     <string name="http_title">Een onversleutelde verbinding gebruiken?</string>
     <string name="http_body">PrintCtrl kon geen verbinding maken via HTTPS. De app kan %1$s gebruiken, maar dan worden je API-sleutel en al de rest onversleuteld verstuurd en kan iedereen op het netwerk ze lezen. Doe dit alleen op een netwerk dat je vertrouwt.</string>
+    <string name="http_public_refused">%1$s staat op het internet en gebruikt gewoon HTTP. PrintCtrl maakt alleen zonder versleuteling verbinding met een server op je eigen netwerk (thuis of via een VPN). Gebruik het https://-adres.</string>
     <string name="http_confirm">HTTP gebruiken</string>
     <string name="http_declined">Geen beveiligde verbinding (HTTPS) mogelijk.</string>
     <string name="trust_title">Dit certificaat vertrouwen?</string>

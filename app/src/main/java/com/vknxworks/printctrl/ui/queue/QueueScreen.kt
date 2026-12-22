@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.queue
 
+import androidx.compose.foundation.lazy.rememberLazyListState
 import com.vknxworks.printctrl.ui.components.WhileOnScreen
 import com.vknxworks.printctrl.ui.theme.CtrlShapes
 import com.vknxworks.printctrl.ui.theme.CardBorder
@@ -116,6 +117,9 @@ fun QueueScreen() {
 
 @Composable
 private fun QueueList(api: BambuddyClient) {
+    // Tapping this tab while it's showing brings the list back to the top.
+    val tabList = rememberLazyListState()
+    com.vknxworks.printctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.printctrl.ui.nav.QueueRoute, tabList)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val loader = rememberLoader("queue:${api.conn.key}") { api.queue() }
@@ -176,6 +180,7 @@ private fun QueueList(api: BambuddyClient) {
                 } else {
                     LazyColumn(
                         Modifier.readableWidth().fillMaxSize(),
+                        state = tabList,
                         contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 4.dp, bottom = 24.dp + LocalBottomClearance.current),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {

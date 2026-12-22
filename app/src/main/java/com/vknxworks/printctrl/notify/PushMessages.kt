@@ -20,15 +20,11 @@ object PushMessages {
         // The stored settings: a push often starts PrintCtrl, before the settings have been read.
         val settings = c.settings.current()
         if (settings.notifyMode != NotifyMode.PUSH) return
-        val text = bytes.toString(Charsets.UTF_8)
-        val obj = runCatching { ApiJson.parseToJsonElement(text) as? JsonObject }.getOrNull()
-        // Anyone who knows the push address can post to it, so what gets shown is kept short.
-        fun str(key: String) = (obj?.get(key) as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }?.take(MAX_TEXT)
-
-        val eventName = str("event")
-        val title = str("title")
-        val message = str("message") ?: if (obj == null) text.take(MAX_TEXT) else null
-        val printerName = str("printer")
+        val push = parse(bytes)
+        val eventName = push.event
+        val title = push.title
+        val message = push.message
+        val printerName = push.printer
         val printerId = printerName?.let { name ->
             c.printers.state.value.printers.firstOrNull { it.name.equals(name, ignoreCase = true) }?.id
                 ?: KnownPrinters.read(context).firstOrNull { it.name.equals(name, ignoreCase = true) }?.id
@@ -43,7 +39,7 @@ object PushMessages {
         val event = eventName?.let { eventFor(it) }
         when {
             event != null -> if (event in settings.events) {
-                Notifier.event(context, printerId ?: -1, printerName ?: title.orEmpty(), event, message ?: str("filename"))
+                Notifier.event(context, printerId ?: -1, printerName ?: title.orEmpty(), event, message ?: push.filename)
             }
             // Bambuddy's test message, or any other event: show it as it came, so a setup can be checked.
             title != null || message != null -> Notifier.plain(context, printerId ?: -1, title ?: "Bambuddy", message.orEmpty())
@@ -51,6 +47,26 @@ object PushMessages {
     }
 
     private const val MAX_TEXT = 500
+
+    /** What a push says. Every text is at most [MAX_TEXT] characters; blank ones are null. */
+    data class Push(val event: String?, val title: String?, val message: String?, val printer: String?, val filename: String?)
+
+    /**
+     * Reads a push body: Bambuddy's JSON, or any other text (then the text itself is the message). Anyone who
+     * knows the push address can post to it, so what gets shown is kept short.
+     */
+    internal fun parse(bytes: ByteArray): Push {
+        val text = bytes.toString(Charsets.UTF_8)
+        val obj = runCatching { ApiJson.parseToJsonElement(text) as? JsonObject }.getOrNull()
+        fun str(key: String) = (obj?.get(key) as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }?.take(MAX_TEXT)
+        return Push(
+            event = str("event"),
+            title = str("title"),
+            message = str("message") ?: if (obj == null) text.take(MAX_TEXT).takeIf { it.isNotBlank() } else null,
+            printer = str("printer"),
+            filename = str("filename"),
+        )
+    }
 
     /** Bambuddy's event names and the toggle each falls under. */
     fun eventFor(name: String): PrintEvent? = when (name) {

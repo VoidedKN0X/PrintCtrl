@@ -122,6 +122,8 @@ private fun MainScaffold(tabs: List<Tab>) {
     val items = tabs.map { TabItem(stringResource(it.label), it.icon, it.selectedIcon) }
 
     fun selectTab(i: Int) {
+        // The tab you're already on: back to the top of its page.
+        if (i == selectedIndex) { TabReselect.fire(tabs[i].route); return }
         navController.navigate(tabs[i].route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
@@ -168,6 +170,9 @@ private fun MainScaffold(tabs: List<Tab>) {
         }
     }
 
+    // One navigation host for both layouts: turning the phone (bar <-> side rail) keeps every page as it was.
+    val host = remember(navController) { androidx.compose.runtime.movableContentOf { AppNavHost(navController, tabs.first()) } }
+
     CompositionLocalProvider(LocalNavigator provides navigator) {
         BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark).windowInsetsPadding(sideInsets())) {
             if (maxWidth >= 600.dp && tabs.size > 1) {
@@ -184,7 +189,7 @@ private fun MainScaffold(tabs: List<Tab>) {
                                 selected = selected,
                                 onClick = { selectTab(i) },
                                 icon = { Icon(if (selected) item.selectedIcon else item.icon, contentDescription = item.label) },
-                                label = { Text(item.label) },
+                                label = { Text(item.label, Modifier.padding(horizontal = 8.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                                 colors = NavigationRailItemDefaults.colors(
                                     selectedIconColor = CtrlColors.OnAccent,
                                     selectedTextColor = CtrlColors.OnSurface,
@@ -196,12 +201,11 @@ private fun MainScaffold(tabs: List<Tab>) {
                         }
                         Spacer(Modifier.weight(1f))
                     }
-                    Box(Modifier.weight(1f).fillMaxHeight()) { AppNavHost(navController, tabs.first()) }
+                    Box(Modifier.weight(1f).fillMaxHeight()) { host() }
                 }
             } else {
                 PhoneLayout(
-                    navController = navController,
-                    start = tabs.first(),
+                    host = host,
                     items = items,
                     // One tab needs no tab bar.
                     showTabs = selectedIndex >= 0 && tabs.size > 1,
@@ -220,8 +224,7 @@ private fun MainScaffold(tabs: List<Tab>) {
  */
 @Composable
 private fun PhoneLayout(
-    navController: NavHostController,
-    start: Tab,
+    host: @Composable () -> Unit,
     items: List<TabItem>,
     showTabs: Boolean,
     selectedIndex: Int,
@@ -235,7 +238,7 @@ private fun PhoneLayout(
     ) {
         Box(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize()) {
-                AppNavHost(navController, start)
+                host()
             }
             AnimatedVisibility(
                 visible = showTabs,

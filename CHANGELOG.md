@@ -4,6 +4,29 @@ What changed in each PrintCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.18.0 (2026-12-22)
+
+Checked on a phone against stand-in Bambuddy and Spoolman servers before this release was published: setup, every tab in dark and light, large text, landscape and four languages, and that a saved server survives the update from 1.17.2.
+
+### Fixed
+- **"Test and save" could fail with "Something went wrong" although the server answered.** The answer was read on the wrong thread, which Android refuses; it only worked when the whole answer had already arrived. Every request now reads its answer in the background.
+- **The Queue tab could crash** when a job started printing at the moment the queue was loaded (the job was then in the list twice). Each job now shows once.
+- **Turning the phone** (bar ↔ side rail) reset the page you were on. Pages now stay as they were.
+- A list to choose from with two entries of the same name no longer crashes.
+- Side rail labels no longer touch the rail's edge in landscape.
+
+### Added
+- **Tapping the tab you're already on** takes its list back to the top (bottom bar and side rail).
+
+### Changed
+- A row that only shows information shows all of its lines instead of stopping at four.
+- The selected tab's name shows whenever it fits (it could stay hidden after it once didn't fit).
+- **A new server on plain HTTP** is only accepted when its address is on your own network (home, VPN); an internet address is refused with the reason. Servers you saved earlier keep working as they were.
+- The keyboard is asked not to learn from what you type in the app.
+
+### Security
+- PrintCtrl now has 22 unit tests (push messages, printer and AMS state, the queue, which saved address is used), and a release is only made when they pass, the app's permissions are exactly the documented ones, no library has a known vulnerability and the app doesn't log. Releases are signed with APK Signature Scheme v2 and v3 (same key).
+
 ## v1.17.2 (2026-12-15)
 
 Checked on a phone with a debug build before this release was published, without a server: the setup screen in large text, landscape and Dutch, and coming back after Android closed the app. The other fixes are the same as in the Ctrl apps checked on the phone, and are checked here in the code (this app has no unit tests).

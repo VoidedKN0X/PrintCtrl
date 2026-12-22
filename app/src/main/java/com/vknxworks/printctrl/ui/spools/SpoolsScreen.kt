@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.spools
 
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.graphics.luminance
 import com.vknxworks.printctrl.ui.components.swatchOutline
 import androidx.compose.ui.text.font.FontWeight
@@ -122,6 +123,9 @@ fun SpoolsScreen() {
 
 @Composable
 private fun SpoolBrowser(api: SpoolmanClient) {
+    // Tapping this tab while it's showing brings the list back to the top.
+    val tabList = rememberLazyListState()
+    com.vknxworks.printctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.printctrl.ui.nav.SpoolsRoute, tabList)
     val context = LocalContext.current
     val c = context.container
     val nav = LocalNavigator.current
@@ -197,6 +201,7 @@ private fun SpoolBrowser(api: SpoolmanClient) {
             else -> PullToRefreshBox(isRefreshing = list.refreshing, onRefresh = { list.refresh() }, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
                     Modifier.fillMaxSize(),
+                    state = tabList,
                     contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 4.dp, bottom = 24.dp + LocalBottomClearance.current),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {

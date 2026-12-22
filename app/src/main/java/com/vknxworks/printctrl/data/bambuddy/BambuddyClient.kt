@@ -226,7 +226,7 @@ class BambuddyClient(val conn: ServerConnection) {
         return coroutineScope {
             val pending = async { get("queue/", ListSerializer(QueueItem.serializer()), mapOf("status" to "pending")) }
             val printing = async { get("queue/", ListSerializer(QueueItem.serializer()), mapOf("status" to "printing")) }
-            printing.await() + pending.await()
+            mergeQueue(printing.await(), pending.await())
         }
     }
 
@@ -346,3 +346,9 @@ class BambuddyClient(val conn: ServerConnection) {
         private const val TOKEN_REUSE_MS = 50 * 60 * 1000L
     }
 }
+
+/**
+ * The queue as shown: printing first, then pending, each job once. A job that starts printing between the two
+ * requests is in both answers; it is kept where it was seen first (printing).
+ */
+internal fun mergeQueue(printing: List<QueueItem>, pending: List<QueueItem>): List<QueueItem> = (printing + pending).distinctBy { it.id }

@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.archive
 
+import androidx.compose.foundation.lazy.rememberLazyListState
 import com.vknxworks.printctrl.ui.theme.CtrlShapes
 import com.vknxworks.printctrl.ui.components.StatusTag
 import com.vknxworks.printctrl.ui.components.SectionLabel
@@ -151,6 +152,9 @@ fun ArchiveScreen() {
 
 @Composable
 private fun History(api: BambuddyClient) {
+    // Tapping this tab while it's showing brings the list back to the top.
+    val tabList = rememberLazyListState()
+    com.vknxworks.printctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.printctrl.ui.nav.ArchiveRoute, tabList)
     val context = LocalContext.current
     val nav = LocalNavigator.current
     val printers by context.container.printers.state.collectAsStateWithLifecycle()
@@ -214,6 +218,7 @@ private fun History(api: BambuddyClient) {
         else -> PullToRefreshBox(isRefreshing = list.refreshing, onRefresh = { list.refresh() }, modifier = Modifier.fillMaxSize()) {
             LazyColumn(
                 Modifier.readableWidth().fillMaxSize(),
+                state = tabList,
                 contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 8.dp, bottom = 24.dp + LocalBottomClearance.current),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -338,7 +343,9 @@ private fun Stats(api: BambuddyClient) {
             val (stats, archiveScan, serverCurrency, months) = s.value
             val chosen by context.container.settings.settings.collectAsStateWithLifecycle()
             val currency = chosen.currency.ifEmpty { null } ?: serverCurrency
-            Column(Modifier.readableWidth().fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 24.dp + LocalBottomClearance.current)) {
+            val page = rememberScrollState()
+            com.vknxworks.printctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.printctrl.ui.nav.ArchiveRoute, page)
+            Column(Modifier.readableWidth().fillMaxSize().verticalScroll(page).padding(top = 8.dp, bottom = 24.dp + LocalBottomClearance.current)) {
                 StatTiles(stats, currency)
                 if (months.any { it.second > 0 }) {
                     Group(stringResource(R.string.stats_cost_per_month), footer = stringResource(R.string.stats_cost_note)) {

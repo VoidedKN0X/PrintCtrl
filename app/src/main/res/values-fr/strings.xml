@@ -78,6 +78,7 @@
     <string name="setup_ok_spoolman">Connecté à Spoolman %1$s.</string>
     <string name="http_title">Utiliser une connexion non chiffrée ?</string>
     <string name="http_body">PrintCtrl n\'a pas pu se connecter en HTTPS. Il peut utiliser %1$s à la place, mais votre clé API et tout le reste sont alors envoyés sans chiffrement et toute personne sur le réseau peut les lire. Ne le faites que sur un réseau de confiance.</string>
+    <string name="http_public_refused">%1$s se trouve sur Internet et utilise HTTP sans chiffrement. PrintCtrl ne se connecte sans chiffrement qu\'à un serveur de votre propre réseau (à la maison ou via un VPN). Utilisez son adresse https://.</string>
     <string name="http_confirm">Utiliser HTTP</string>
     <string name="http_declined">Impossible de se connecter de façon sécurisée (HTTPS).</string>
     <string name="trust_title">Faire confiance à ce certificat ?</string>

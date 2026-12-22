@@ -170,7 +170,8 @@ fun GroupRow(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 4,
+                    // A row that only shows information says all of it; one you tap keeps to six lines.
+                    maxLines = if (onClick == null) Int.MAX_VALUE else 6,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -219,7 +220,7 @@ fun <T> ChoiceSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainer, shape = CtrlShapes.SheetTop) {
         Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
         LazyColumn(Modifier.navigationBarsPadding(), contentPadding = PaddingValues(bottom = 16.dp)) {
-            items(options, key = { it.second }) { (value, label) ->
+            items(options) { (value, label) ->
                 val isSel = value == selected
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable { onPick(value) }.padding(horizontal = 24.dp, vertical = 14.dp),

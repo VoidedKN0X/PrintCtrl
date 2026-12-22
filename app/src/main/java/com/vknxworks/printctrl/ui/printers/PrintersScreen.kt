@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.printers
 
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.layout.heightIn
 import com.vknxworks.printctrl.ui.theme.CtrlHeroRing
 import androidx.compose.foundation.background
@@ -84,6 +85,9 @@ import kotlin.math.roundToInt
 /** Printers tab: one big card per printer with its live state. */
 @Composable
 fun PrintersScreen() {
+    // Tapping this tab while it's showing brings the list back to the top.
+    val tabList = rememberLazyGridState()
+    com.vknxworks.printctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.printctrl.ui.nav.PrintersRoute, tabList)
     val context = LocalContext.current
     val c = context.container
     val nav = LocalNavigator.current
@@ -105,6 +109,7 @@ fun PrintersScreen() {
     ) {
         // One column on a phone; side by side on wide screens (landscape, tablets, unfolded foldables).
         LazyVerticalGrid(
+            state = tabList,
             columns = GridCells.Adaptive(minSize = 380.dp),
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 24.dp + LocalBottomClearance.current),

@@ -78,13 +78,30 @@ fun ResponseBody.bytesAtMost(max: Long): ByteArray {
 fun ResponseBody.textAtMost(max: Long = MAX_JSON_BYTES): String =
     String(bytesAtMost(max), contentType()?.charset(Charsets.UTF_8) ?: Charsets.UTF_8)
 
+/**
+ * Runs the call and hands the response to [read] on OkHttp's own thread, then closes it. The body is read from
+ * the network there: reading it after [await] would happen on the caller's thread, which is the main thread for
+ * calls started from a screen (Android refuses network reads there, and a slow answer would freeze the app).
+ */
+suspend fun <T> Call.awaitRead(read: (Response) -> T): T = suspendCancellableCoroutine { cont ->
+    cont.invokeOnCancellation { runCatching { cancel() } }
+    enqueue(object : Callback {
+        override fun onFailure(call: Call, e: IOException) {
+            if (!cont.isCompleted) cont.resumeWithException(e)
+        }
+
+        override fun onResponse(call: Call, response: Response) {
+            val result = runCatching { response.use(read) }
+            if (!cont.isCompleted) cont.resumeWith(result)
+        }
+    })
+}
+
 /** Sends [request] and returns the body as text, or throws [ApiException] for an error status. */
-suspend fun OkHttpClient.text(request: Request): String {
-    newCall(request).await().use { r ->
-        val body = r.body?.textAtMost().orEmpty()
-        if (!r.isSuccessful) throw ApiException(r.code, errorDetail(body))
-        return body
-    }
+suspend fun OkHttpClient.text(request: Request): String = newCall(request).awaitRead { r ->
+    val body = r.body?.textAtMost().orEmpty()
+    if (!r.isSuccessful) throw ApiException(r.code, errorDetail(body))
+    body
 }
 
 /** Bambuddy answers errors with {"detail": ...}, Spoolman with {"message": ...}. */

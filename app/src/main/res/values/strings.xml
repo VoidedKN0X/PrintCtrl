@@ -75,6 +75,7 @@
     <string name="setup_ok_spoolman">Connected to Spoolman %1$s.</string>
     <string name="http_title">Use an unencrypted connection?</string>
     <string name="http_body">PrintCtrl couldn\'t connect over HTTPS. It can use %1$s instead, but then your API key and everything else is sent unencrypted and anyone on the network can read it. Only do this on a network you trust.</string>
+    <string name="http_public_refused">%1$s is on the internet and uses plain HTTP. PrintCtrl only connects without encryption to a server on your own network (at home or over a VPN). Use its https:// address.</string>
     <string name="http_confirm">Use HTTP</string>
     <string name="http_declined">Couldn\'t connect securely (HTTPS).</string>
     <string name="trust_title">Trust this certificate?</string>
