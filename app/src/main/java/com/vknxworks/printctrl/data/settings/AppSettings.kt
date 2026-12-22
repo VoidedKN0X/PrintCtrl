@@ -2,6 +2,7 @@ package com.vknxworks.printctrl.data.settings
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -86,6 +87,8 @@ data class AppSettings(
     val hideScreenshots: Boolean = false,
     /** "Hide in recent apps": the Recents view shows a blank card. Screenshots still work. */
     val hideRecents: Boolean = false,
+    /** "Hide in widgets": the home-screen widget says "Locked" instead of the printer, file and progress. */
+    val hideInWidgets: Boolean = false,
 ) {
     /** Something in the background talks to the servers while the app is closed: notifications or the progress notification. */
     val backgroundUse: Boolean get() = notifyMode != NotifyMode.OFF || progressNotification
@@ -108,6 +111,7 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val lockTimeout = stringPreferencesKey("lock_timeout")
         val hideScreenshots = booleanPreferencesKey("hide_screenshots")
         val hideRecents = booleanPreferencesKey("hide_recents")
+        val hideInWidgets = booleanPreferencesKey("hide_in_widgets")
         /** The earlier single "hide in screenshots and recent apps" switch; an "on" turns on both new ones. */
         val legacyHide = booleanPreferencesKey("hide_content")
     }
@@ -128,30 +132,38 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         }
     }
 
-    private fun Preferences.toSettings() = AppSettings(
-        theme = this[K.theme]?.let { n -> ThemeChoice.entries.firstOrNull { it.name == n } } ?: ThemeChoice.SYSTEM,
-        dynamicColor = this[K.dynamic] ?: false,
-        cameraFps = this[K.fps] ?: 5,
-        keepScreenOnCamera = this[K.keepOn] ?: true,
-        notifyMode = this[K.notifyMode]?.let { n -> NotifyMode.entries.firstOrNull { it.name == n } } ?: NotifyMode.OFF,
-        progressNotification = this[K.progress] ?: true,
-        events = this[K.events]?.mapNotNull { n -> PrintEvent.entries.firstOrNull { it.name == n } }?.toSet() ?: PrintEvent.entries.toSet(),
-        lowStockGrams = this[K.lowStock] ?: 150,
-        lowStockAlerts = this[K.lowStockAlerts] ?: true,
-        firstLayerCheck = this[K.firstLayer] ?: true,
-        dryingDone = this[K.dryingDone] ?: true,
-        currency = this[K.currency] ?: "",
-        lockTimeout = this[K.lockTimeout]?.let { n -> LockTimeout.entries.firstOrNull { it.name == n } } ?: LockTimeout.IMMEDIATELY,
-        hideScreenshots = this[K.hideScreenshots] ?: this[K.legacyHide] ?: false,
-        hideRecents = this[K.hideRecents] ?: this[K.legacyHide] ?: false,
-    )
-
     /** Reads the stored settings directly, for decisions that mustn't use the placeholder [settings] starts with. */
     suspend fun current(): AppSettings = context.appDataStore.data.first().toSettings()
 
     suspend fun update(transform: (AppSettings) -> AppSettings) {
         context.appDataStore.edit { p ->
             val s = transform(p.toSettings())
+            write(p, s)
+        }
+    }
+
+    internal companion object {
+        fun Preferences.toSettings() = AppSettings(
+            theme = this[K.theme]?.let { n -> ThemeChoice.entries.firstOrNull { it.name == n } } ?: ThemeChoice.SYSTEM,
+            dynamicColor = this[K.dynamic] ?: false,
+            cameraFps = this[K.fps] ?: 5,
+            keepScreenOnCamera = this[K.keepOn] ?: true,
+            notifyMode = this[K.notifyMode]?.let { n -> NotifyMode.entries.firstOrNull { it.name == n } } ?: NotifyMode.OFF,
+            progressNotification = this[K.progress] ?: true,
+            events = this[K.events]?.mapNotNull { n -> PrintEvent.entries.firstOrNull { it.name == n } }?.toSet() ?: PrintEvent.entries.toSet(),
+            lowStockGrams = this[K.lowStock] ?: 150,
+            lowStockAlerts = this[K.lowStockAlerts] ?: true,
+            firstLayerCheck = this[K.firstLayer] ?: true,
+            dryingDone = this[K.dryingDone] ?: true,
+            currency = this[K.currency] ?: "",
+            lockTimeout = this[K.lockTimeout]?.let { n -> LockTimeout.entries.firstOrNull { it.name == n } } ?: LockTimeout.IMMEDIATELY,
+            hideScreenshots = this[K.hideScreenshots] ?: this[K.legacyHide] ?: false,
+            hideRecents = this[K.hideRecents] ?: this[K.legacyHide] ?: false,
+            hideInWidgets = this[K.hideInWidgets] ?: false,
+        )
+
+        /** Every setting goes in here and in [toSettings]: SettingsRoundTripTest checks that none is forgotten. */
+        fun write(p: MutablePreferences, s: AppSettings) {
             p[K.theme] = s.theme.name
             p[K.dynamic] = s.dynamicColor
             p[K.fps] = s.cameraFps
@@ -167,6 +179,7 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
             p[K.lockTimeout] = s.lockTimeout.name
             p[K.hideScreenshots] = s.hideScreenshots
             p[K.hideRecents] = s.hideRecents
+            p[K.hideInWidgets] = s.hideInWidgets
             p.remove(K.legacyHide)
         }
     }

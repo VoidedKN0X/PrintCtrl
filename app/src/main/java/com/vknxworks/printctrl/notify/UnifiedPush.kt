@@ -13,13 +13,14 @@ import java.util.UUID
 import com.vknxworks.printctrl.R
 
 /**
- * Push through ntfy only: the ntfy app on the phone keeps one connection to your ntfy server and hands
- * PrintCtrl the messages Bambuddy posts to its endpoint. This is the app side of the UnifiedPush
- * Android protocol (https://unifiedpush.org/developers/spec/android/), written out here instead of
- * pulling in a library, and it only ever talks to the ntfy app.
+ * Push through a UnifiedPush app on the phone (a "distributor": ntfy is the suggested one, any other installed
+ * one can be picked): it keeps one connection to its server and hands PrintCtrl the messages Bambuddy posts to
+ * the address it gave out. This is the app side of the UnifiedPush Android protocol
+ * (https://unifiedpush.org/developers/spec/android/), written out here instead of pulling in a library, and it
+ * only ever talks to the one push app the user chose.
  */
 object UnifiedPush {
-    /** The ntfy app, the only push app PrintCtrl registers with. */
+    /** The ntfy app: the push app PrintCtrl suggests, and the one used until another is picked. */
     const val NTFY = "io.heckel.ntfy"
 
     /** Where to get ntfy. */
@@ -60,24 +61,36 @@ object UnifiedPush {
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    /**
-     * Reads the saved registration. A registration with another push app (possible before PrintCtrl
-     * became ntfy-only; it only exists while push is on) is cancelled there, and PrintCtrl registers
-     * with ntfy instead if it's installed. Otherwise push stays off until ntfy is installed.
-     */
+    /** Reads the saved registration. */
     fun load(context: Context) {
-        val p = prefs(context)
-        val distributor = p.getString(KEY_DISTRIBUTOR, null)
-        if (distributor != null && distributor != NTFY) {
-            p.getString(KEY_TOKEN, null)?.let { sendUnregister(context, distributor, it) }
-            p.edit().clear().apply()
-            if (ntfyInstalled(context)) {
-                register(context)
-                return
-            }
-        }
         publish(context)
     }
+
+    /**
+     * The push apps installed on this phone (everything that answers UnifiedPush's register request), ntfy first.
+     * PrintCtrl itself is never one of them.
+     */
+    fun distributors(context: Context): List<String> =
+        context.packageManager.queryBroadcastReceivers(Intent(ACTION_REGISTER), 0)
+            .mapNotNull { it.activityInfo?.packageName }
+            .filter { it != context.packageName }
+            .distinct()
+            .let(::ntfyFirst)
+
+    /** [packages] in a steady order: ntfy first, the rest by name. */
+    internal fun ntfyFirst(packages: List<String>): List<String> = packages.sortedWith(compareBy({ it != NTFY }, { it }))
+
+    /** The push app to use when none was chosen yet: the saved one if it is still installed, else the first of [installed]. */
+    internal fun preferred(saved: String?, installed: List<String>): String? = saved?.takeIf { it in installed } ?: installed.firstOrNull()
+
+    /** The push app PrintCtrl is registered with, or null. */
+    fun distributor(context: Context): String? = prefs(context).getString(KEY_DISTRIBUTOR, null)
+
+    /** The app's name as the launcher shows it, or its package name. */
+    fun appLabel(context: Context, pkg: String): String = runCatching {
+        val pm = context.packageManager
+        pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+    }.getOrDefault(pkg)
 
     private fun publish(context: Context) {
         val p = prefs(context)
@@ -96,11 +109,19 @@ object UnifiedPush {
     /** The random secret that proves a broadcast really comes from ntfy for this registration. */
     fun token(context: Context): String? = prefs(context).getString(KEY_TOKEN, null)
 
-    /** Asks ntfy for an endpoint. The answer arrives in [PushReceiver]. */
-    fun register(context: Context) {
+    /**
+     * Asks [distributor] (default: the one in use, else ntfy) for an endpoint. The answer arrives in [PushReceiver].
+     * Changing to another push app first tells the old one to forget PrintCtrl, and starts with a fresh secret.
+     */
+    fun register(context: Context, distributor: String = distributor(context) ?: NTFY) {
         val p = prefs(context)
+        val old = p.getString(KEY_DISTRIBUTOR, null)
+        if (old != null && old != distributor) {
+            p.getString(KEY_TOKEN, null)?.let { sendUnregister(context, old, it) }
+            p.edit().clear().apply()
+        }
         val token = p.getString(KEY_TOKEN, null) ?: UUID.randomUUID().toString().also { p.edit().putString(KEY_TOKEN, it).apply() }
-        p.edit().putString(KEY_DISTRIBUTOR, NTFY).remove(KEY_ERROR).remove(KEY_TEMP_UNAVAILABLE).apply()
+        p.edit().putString(KEY_DISTRIBUTOR, distributor).remove(KEY_ERROR).remove(KEY_TEMP_UNAVAILABLE).apply()
         publish(context)
         val intent = Intent(ACTION_REGISTER).apply {
             putExtra(EXTRA_TOKEN, token)
@@ -108,7 +129,7 @@ object UnifiedPush {
             putExtra("application", context.packageName)
             putExtra(EXTRA_MESSAGE, context.getString(R.string.push_registration_message))
         }
-        sendToDistributor(context, NTFY, intent)
+        sendToDistributor(context, distributor, intent)
     }
 
     fun unregister(context: Context) {
@@ -167,7 +188,7 @@ object UnifiedPush {
         runCatching {
             context.sendBroadcast(
                 Intent(ACTION_MESSAGE_ACK).apply {
-                    `package` = NTFY
+                    `package` = distributor(context) ?: return
                     putExtra(EXTRA_TOKEN, token)
                     putExtra(EXTRA_MESSAGE_ID, id)
                 },
@@ -177,16 +198,16 @@ object UnifiedPush {
 }
 
 /**
- * Receives ntfy's answers and Bambuddy's messages. Exported (ntfy is another app), so every broadcast
- * must carry our secret token or it's ignored: the token is what keeps other apps out. From Android 14 a
- * broadcast from a sender that identifies itself as an app other than ntfy is dropped too, but a sender can
+ * Receives the push app's answers and Bambuddy's messages. Exported (the push app is another app), so every
+ * broadcast must carry our secret token or it's ignored: the token is what keeps other apps out. From Android 14
+ * a broadcast from a sender that identifies itself as an app other than the chosen push app is dropped too, but a sender can
  * stay anonymous, so that check only adds to the token.
  */
 class PushReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         // Only rejects senders that identify as another app; anonymous ones get through to the token check.
         val from = sentFromPackage
-        if (from != null && from != UnifiedPush.NTFY) return
+        if (from != null && from != UnifiedPush.distributor(context)) return
         val token = intent.getStringExtra(UnifiedPush.EXTRA_TOKEN) ?: return
         val mine = UnifiedPush.token(context) ?: return
         // Compared in constant time, so the token can't be guessed character by character from timing.

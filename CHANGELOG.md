@@ -4,6 +4,18 @@ What changed in each PrintCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.19.0 (2026-12-22)
+
+Checked on a phone against stand-in Bambuddy and Spoolman servers before this release was published: the widget on the home screen with a running print, without one and with "Hide in widgets" on. The Push app row was only tested without a phone: it needs two push apps.
+
+### Added
+- **Print progress on the home screen.** A widget with the printer, the file, the percent and the time left of the running print; "No print running" otherwise. It is redrawn from what PrintCtrl already knows (the printers the app and the progress notification follow, and the background check). While a widget is on the home screen, PrintCtrl also asks your server once every half hour. Tapping it opens PrintCtrl. Nothing is kept for it while no widget is placed, and no picture of the print is stored.
+- **Hide in widgets** (Settings → Privacy): the widget then only says "Locked".
+- **Any UnifiedPush app can deliver the instant alerts.** PrintCtrl still suggests ntfy and uses it when it is the only one; with several installed, Notifications has a **Push app** row. Only messages from the chosen app that carry PrintCtrl's secret are accepted, as before.
+
+### Changed
+- The app is 26 kB larger for both (the earlier widget, built with a widget library, cost about 700 kB).
+
 ## v1.18.0 (2026-12-22)
 
 Checked on a phone against stand-in Bambuddy and Spoolman servers before this release was published: setup, every tab in dark and light, large text, landscape and four languages, and that a saved server survives the update from 1.17.2.

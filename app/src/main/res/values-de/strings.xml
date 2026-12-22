@@ -312,7 +312,7 @@
     <string name="notif_events">Benachrichtigen bei</string>
     <string name="push_title">ntfy</string>
     <string name="push_install_ntfy">ntfy installieren</string>
-    <string name="push_no_ntfy">ntfy ist nicht installiert. Sofortige Warnungen kommen über die ntfy-App aus F-Droid. Bis sie installiert ist, laufen die eigenen Hintergrundprüfungen von PrintCtrl weiter.</string>
+    <string name="push_no_ntfy">ntfy ist nicht installiert. Sofortige Warnungen kommen über die ntfy-App aus F-Droid. Bis sie installiert ist, laufen die eigenen Hintergrundprüfungen von PrintCtrl weiter. Eine andere UnifiedPush-App geht auch.</string>
     <string name="push_register">Adresse von ntfy holen</string>
     <string name="push_endpoint">Adresse für Bambuddy</string>
     <string name="push_copy">Adresse kopieren</string>
@@ -1102,4 +1102,15 @@
     <string name="island_reduce_transparency_subtitle">Feste Flächen statt Glas, nichts verschwommen</string>
     <!-- Easter eggs -->
     <string name="egg_ding">Ding! 🔔 Frisch aus dem Ofen</string>
+    <string name="push_app">Push-App</string>
+    <string name="widget_name">Druckfortschritt</string>
+    <string name="widget_description">Drucker, Datei, Prozent und Restzeit des laufenden Drucks</string>
+    <string name="widget_idle">Kein Druck läuft</string>
+    <string name="widget_locked">Gesperrt</string>
+    <string name="widget_percent">%1$d %%</string>
+    <string name="widget_left_minutes">noch %1$d Min.</string>
+    <string name="widget_left_hours">noch %1$d Std. %2$d Min.</string>
+    <string name="widget_paused">Pausiert</string>
+    <string name="hide_widgets">In Widgets ausblenden</string>
+    <string name="hide_widgets_subtitle">Das Widget auf dem Startbildschirm zeigt „Gesperrt“ statt Drucker, Datei und Fortschritt</string>
 </resources>

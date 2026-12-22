@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.settings
 
+import androidx.compose.material.icons.outlined.Apps
 import com.vknxworks.printctrl.ui.theme.pulseBackground
 import com.vknxworks.printctrl.ui.lock.AppLock
 import android.annotation.SuppressLint
@@ -88,10 +89,14 @@ fun NotificationsScreen() {
     val liveUpdates = remember(resumes) { Notifier.liveUpdatesAllowed(context) }
     val unrestricted = remember(resumes) { context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == true }
     // Checked again every time the screen comes back, e.g. after installing ntfy.
-    val ntfyInstalled = remember(resumes) { UnifiedPush.ntfyInstalled(context) }
+    val distributors = remember(resumes) { UnifiedPush.distributors(context) }
+    // "ntfyInstalled" in what follows means: some push app is installed (ntfy is the one PrintCtrl suggests).
+    val ntfyInstalled = distributors.isNotEmpty()
     // Push is on but not registered yet (ntfy was just installed, or PrintCtrl used another push app before).
     LaunchedEffect(s.notifyMode, ntfyInstalled) {
-        if (s.notifyMode == NotifyMode.PUSH && ntfyInstalled && UnifiedPush.state.value.distributor == null) UnifiedPush.register(context)
+        val use = UnifiedPush.preferred(UnifiedPush.state.value.distributor, distributors)
+        // Also when the push app PrintCtrl was registered with has been uninstalled and another one is there.
+        if (s.notifyMode == NotifyMode.PUSH && use != null && UnifiedPush.state.value.distributor != use) UnifiedPush.register(context, use)
     }
 
     Scaffold(
@@ -141,7 +146,7 @@ fun NotificationsScreen() {
                     if (mode != NotifyMode.OFF && !allowed) access.request()
                     if (mode != NotifyMode.PUSH && s.notifyMode == NotifyMode.PUSH) UnifiedPush.unregister(context)
                     update { it.copy(notifyMode = mode) }
-                    if (mode == NotifyMode.PUSH && push.endpoint == null && ntfyInstalled) UnifiedPush.register(context)
+                    if (mode == NotifyMode.PUSH && push.endpoint == null) UnifiedPush.preferred(push.distributor, distributors)?.let { UnifiedPush.register(context, it) }
                 }
             }
 
@@ -154,6 +159,15 @@ fun NotificationsScreen() {
                             Icons.Outlined.Download,
                             onClick = { AppLock.expectReturn(); context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(UnifiedPush.NTFY_DOWNLOAD))) },
                         )
+                    }
+                    // More than one push app on the phone: which one hands PrintCtrl its messages.
+                    if (distributors.size > 1 || (push.distributor != null && push.distributor !in distributors && distributors.isNotEmpty())) {
+                        GroupChoice(
+                            stringResource(R.string.push_app),
+                            distributors.map { it to UnifiedPush.appLabel(context, it) },
+                            push.distributor?.takeIf { it in distributors },
+                            icon = Icons.Outlined.Apps,
+                        ) { picked -> if (picked != push.distributor) UnifiedPush.register(context, picked) }
                     }
                     val endpoint = push.endpoint
                     when {

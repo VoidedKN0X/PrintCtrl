@@ -309,7 +309,7 @@
     <string name="notif_events">Tell me about</string>
     <string name="push_title">ntfy</string>
     <string name="push_install_ntfy">Install ntfy</string>
-    <string name="push_no_ntfy">ntfy isn\'t installed. Instant alerts come through the ntfy app, from F-Droid. Until it\'s installed, PrintCtrl\'s own background checks keep running.</string>
+    <string name="push_no_ntfy">ntfy isn\'t installed. Instant alerts come through the ntfy app, from F-Droid. Until it\'s installed, PrintCtrl\'s own background checks keep running. Another UnifiedPush app works too.</string>
     <string name="push_register">Get an address from ntfy</string>
     <string name="push_endpoint">Address for Bambuddy</string>
     <string name="push_copy">Copy address</string>
@@ -794,4 +794,15 @@
     <string name="island_reduce_transparency_subtitle">Solid panels instead of glass, nothing blurred</string>
     <!-- Easter eggs -->
     <string name="egg_ding">Ding! 🔔 Fresh out of the oven</string>
+    <string name="push_app">Push app</string>
+    <string name="widget_name">Print progress</string>
+    <string name="widget_description">Printer, file, percent and time left of the running print</string>
+    <string name="widget_idle">No print running</string>
+    <string name="widget_locked">Locked</string>
+    <string name="widget_percent">%1$d %%</string>
+    <string name="widget_left_minutes">%1$d min left</string>
+    <string name="widget_left_hours">%1$d h %2$d min left</string>
+    <string name="widget_paused">Paused</string>
+    <string name="hide_widgets">Hide in widgets</string>
+    <string name="hide_widgets_subtitle">The home-screen widget says “Locked” instead of the printer, file and progress</string>
 </resources>

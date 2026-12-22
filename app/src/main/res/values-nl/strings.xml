@@ -247,7 +247,7 @@
     <string name="notif_mode_footer">Om de 15 minuten controleren vraagt niets op de server, maar waarschuwingen kunnen tot 15 minuten te laat komen. Via ntfy komen ze meteen aan; daarvoor heb je de ntfy-app en een meldingsprovider in Bambuddy nodig, en PrintCtrl controleert als vangnet nog altijd elk uur.</string>
     <string name="notif_events">Laat me weten over</string>
     <string name="push_install_ntfy">ntfy installeren</string>
-    <string name="push_no_ntfy">ntfy is niet geïnstalleerd. Meteen-waarschuwingen komen via de ntfy-app, van F-Droid. Tot die geïnstalleerd is, blijven de eigen achtergrondcontroles van PrintCtrl lopen.</string>
+    <string name="push_no_ntfy">ntfy is niet geïnstalleerd. Meteen-waarschuwingen komen via de ntfy-app, van F-Droid. Tot die geïnstalleerd is, blijven de eigen achtergrondcontroles van PrintCtrl lopen. Een andere UnifiedPush-app werkt ook.</string>
     <string name="push_register">Een adres vragen aan ntfy</string>
     <string name="push_endpoint">Adres voor Bambuddy</string>
     <string name="push_copy">Adres kopiëren</string>
@@ -1011,4 +1011,15 @@
     <string name="island_reduce_transparency_subtitle">Effen panelen in plaats van glas, niets wazig</string>
     <!-- Easter eggs -->
     <string name="egg_ding">Ping! 🔔 Vers uit de oven</string>
+    <string name="push_app">Push-app</string>
+    <string name="widget_name">Printvoortgang</string>
+    <string name="widget_description">Printer, bestand, percentage en resterende tijd van de lopende print</string>
+    <string name="widget_idle">Er wordt niet geprint</string>
+    <string name="widget_locked">Vergrendeld</string>
+    <string name="widget_percent">%1$d %%</string>
+    <string name="widget_left_minutes">nog %1$d min</string>
+    <string name="widget_left_hours">nog %1$d u %2$d min</string>
+    <string name="widget_paused">Gepauzeerd</string>
+    <string name="hide_widgets">Verbergen in widgets</string>
+    <string name="hide_widgets_subtitle">De widget op het startscherm toont “Vergrendeld” in plaats van printer, bestand en voortgang</string>
 </resources>

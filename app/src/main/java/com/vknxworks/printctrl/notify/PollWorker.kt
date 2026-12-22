@@ -56,6 +56,14 @@ class PollWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
                         if (s.phase.isActive) anyActive = true
                     }
                     if (anyActive) PrintMonitorService.start(applicationContext, settings.progressNotification)
+                    // The home-screen widget shows what this check just read.
+                    runCatching {
+                        com.vknxworks.printctrl.widget.ProgressWidget.update(
+                            applicationContext,
+                            statuses.mapNotNull { (p, s) -> s?.let { com.vknxworks.printctrl.data.bambuddy.LivePrinter(p, it) } },
+                            settings.hideInWidgets,
+                        )
+                    }
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The home-screen widget, light. -->
+    <color name="widget_surface">#FFFFFFFF</color>
+    <color name="widget_outline">#1F000000</color>
+    <color name="widget_text">#FF16171B</color>
+    <color name="widget_muted">#FF5B5F6A</color>
+    <color name="widget_track">#FFE6E8EC</color>
+    <color name="widget_accent">#FF6D3FD1</color>
+</resources>

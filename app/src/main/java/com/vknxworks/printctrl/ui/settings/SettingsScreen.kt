@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.settings
 
+import androidx.compose.material.icons.outlined.Widgets
 import com.vknxworks.printctrl.ui.theme.pulseBackground
 import com.vknxworks.printctrl.ui.theme.PulseAccent
 import com.vknxworks.printctrl.ui.components.rememberNotificationAccess
@@ -193,5 +194,17 @@ private fun PrivacyAndSecurityGroup(s: AppSettings) {
             checked = s.hideRecents,
             icon = Icons.Outlined.Layers,
         ) { on -> c.appScope.launch { c.settings.update { it.copy(hideRecents = on) } } }
+        GroupSwitch(
+            stringResource(R.string.hide_widgets),
+            stringResource(R.string.hide_widgets_subtitle),
+            checked = s.hideInWidgets,
+            icon = Icons.Outlined.Widgets,
+        ) { on ->
+            c.appScope.launch {
+                c.settings.update { it.copy(hideInWidgets = on) }
+                // At once, not at the next reading from a printer.
+                runCatching { com.vknxworks.printctrl.widget.ProgressWidget.update(c.context, c.printers.state.value.printers, on) }
+            }
+        }
     }
 }

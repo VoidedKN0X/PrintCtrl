@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The home-screen widget, dark: graphite card, violet bar. -->
+    <color name="widget_surface">#FF141518</color>
+    <color name="widget_outline">#24FFFFFF</color>
+    <color name="widget_text">#FFF2F2F5</color>
+    <color name="widget_muted">#FFA0A3AD</color>
+    <color name="widget_track">#FF26272C</color>
+    <color name="widget_accent">#FFB48CFF</color>
+</resources>

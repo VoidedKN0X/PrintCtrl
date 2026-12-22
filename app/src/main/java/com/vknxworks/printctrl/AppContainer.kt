@@ -271,6 +271,8 @@ class AppContainer(val context: Context) {
         }
         // Printer names for push messages that arrive while PrintCtrl isn't running.
         if (s.loaded && s.error == null) runCatching { KnownPrinters.save(context, s.printers) }
+        // The home-screen widget is redrawn from these same states: it never asks the server itself.
+        if (s.loaded && s.error == null) runCatching { com.vknxworks.printctrl.widget.ProgressWidget.update(context, s.printers, st.hideInWidgets) }
         if (activeNow.isNotEmpty()) PrintMonitorService.start(context, st.progressNotification)
     }
 

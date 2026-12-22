@@ -28,6 +28,10 @@
     <!-- Push comes through the ntfy app only: the one other app PrintCtrl needs to see. -->
     <queries>
         <package android:name="io.heckel.ntfy" />
+        <!-- Any other UnifiedPush app on the phone, so it can be offered as the push app. -->
+        <intent>
+            <action android:name="org.unifiedpush.android.distributor.REGISTER" />
+        </intent>
     </queries>
 
     <application
@@ -106,6 +110,19 @@
                 <action android:name="org.unifiedpush.android.connector.REGISTRATION_FAILED" />
                 <action android:name="org.unifiedpush.android.connector.TEMP_UNAVAILABLE" />
             </intent-filter>
+        </receiver>
+
+        <!-- The "Print progress" home-screen widget. Not exported: only Android itself updates it. -->
+        <receiver
+            android:name=".widget.ProgressWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/progress_widget_info" />
         </receiver>
 
         <!-- AndroidX adds two exported receivers for adb and app-store tooling (WorkManager diagnostics and the

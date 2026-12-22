@@ -312,7 +312,7 @@
     <string name="notif_events">Me prévenir pour</string>
     <string name="push_title">ntfy</string>
     <string name="push_install_ntfy">Installer ntfy</string>
-    <string name="push_no_ntfy">ntfy n\'est pas installé. Les alertes instantanées passent par l\'application ntfy, sur F-Droid. Tant qu\'elle n\'est pas installée, les vérifications en arrière-plan de PrintCtrl continuent.</string>
+    <string name="push_no_ntfy">ntfy n\'est pas installé. Les alertes instantanées passent par l\'application ntfy, sur F-Droid. Tant qu\'elle n\'est pas installée, les vérifications en arrière-plan de PrintCtrl continuent. Une autre application UnifiedPush convient aussi.</string>
     <string name="push_register">Obtenir une adresse de ntfy</string>
     <string name="push_endpoint">Adresse pour Bambuddy</string>
     <string name="push_copy">Copier l\'adresse</string>
@@ -1102,4 +1102,15 @@
     <string name="island_reduce_transparency_subtitle">Des panneaux pleins au lieu du verre, sans flou</string>
     <!-- Easter eggs -->
     <string name="egg_ding">Ding ! 🔔 Tout juste sorti du four</string>
+    <string name="push_app">App de push</string>
+    <string name="widget_name">Progression de l’impression</string>
+    <string name="widget_description">Imprimante, fichier, pourcentage et temps restant de l’impression en cours</string>
+    <string name="widget_idle">Aucune impression en cours</string>
+    <string name="widget_locked">Verrouillé</string>
+    <string name="widget_percent">%1$d %%</string>
+    <string name="widget_left_minutes">%1$d min restantes</string>
+    <string name="widget_left_hours">%1$d h %2$d min restantes</string>
+    <string name="widget_paused">En pause</string>
+    <string name="hide_widgets">Masquer dans les widgets</string>
+    <string name="hide_widgets_subtitle">Le widget de l’écran d’accueil affiche « Verrouillé » au lieu de l’imprimante, du fichier et de la progression</string>
 </resources>

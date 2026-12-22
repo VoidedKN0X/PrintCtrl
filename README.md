@@ -128,11 +128,12 @@ Tap your profile picture › **Settings › Notifications**:
 - **AMS drying finished:** on by default. PrintCtrl works it out itself from the AMS state (Bambuddy has no notification for it), in both alert modes below.
 - **Alerts**, two ways:
   - **Check every 15 minutes:** nothing to set up on the server; alerts can be up to 15 minutes late.
-  - **Instantly, through ntfy:** push comes through the **[ntfy](https://f-droid.org/packages/io.heckel.ntfy/)** app only (other push apps can't be picked). PrintCtrl still checks every hour in the background as a fallback, in case a push is missed.
+  - **Instantly, through a UnifiedPush app:** PrintCtrl suggests **[ntfy](https://f-droid.org/packages/io.heckel.ntfy/)** and uses it when it's the only one; with several UnifiedPush apps installed, Notifications has a **Push app** row to pick the one that hands PrintCtrl its messages. Only that app's messages are accepted, and each one must carry the secret PrintCtrl gave it. PrintCtrl still checks every hour in the background as a fallback, in case a push is missed.
     1. Install [ntfy from F-Droid](https://f-droid.org/packages/io.heckel.ntfy/) and, if you self-host ntfy, set your server as its default server. If ntfy isn't installed, PrintCtrl's notification settings show an **Install ntfy** button.
     2. In PrintCtrl choose **Instantly, through ntfy**. PrintCtrl gets its address from ntfy by itself; tap **Copy address**.
     3. In Bambuddy open **Settings › Notifications**, add a provider of type **Webhook**, paste the address as the webhook URL, keep the payload format **Generic**, and turn **attach photo** off (pictures are too big for a push message).
     4. Pick the events you want and send a test. It appears on your phone.
+- **Home-screen widget "Print progress":** the printer, file, percent and time left of the running print. It is redrawn from what the app and the progress notification already know. While a widget is on the home screen, PrintCtrl also asks your server once every half hour; without a widget that check doesn't exist. It keeps no picture of the print, and with **Hide in widgets** (Settings) only says "Locked"
 - **Background:** Android only lets the progress notification start with the app closed when PrintCtrl may run in the background. The notification settings show whether it can and open Android's prompt. On ColorOS (OPPO, OnePlus) also allow **auto launch** and **background activity** in the app's battery settings.
 
 ## Tips and troubleshooting
@@ -168,7 +169,7 @@ While the lock, PIN or server setup screen or a "can't be undone" confirmation i
 
 **Telemetry-free.** PrintCtrl has no analytics, crash reporting, usage stats or tracking of any kind. It only talks to the servers you add.
 
-- **Servers:** your Bambuddy and Spoolman servers, nothing else, and never the printers directly. Push notifications reach the phone through your own ntfy server and the ntfy app, the only push app PrintCtrl works with; PrintCtrl doesn't connect to ntfy itself.
+- **Servers:** your Bambuddy and Spoolman servers, nothing else, and never the printers directly. Push notifications reach the phone through the push app you chose (ntfy, or another UnifiedPush app) and the server that app uses; PrintCtrl doesn't connect to that server itself.
 - **On the phone:** API keys and proxy passwords are encrypted with a key kept in the Android Keystore (in StrongBox, the separate security chip, on phones that have one, for keys made since 1.5.11), and PrintCtrl is left out of Android backups. The little state kept for notifications that names your printers or jobs (the last state seen per printer, the first-layer note and the list of printer names) is encrypted too, with a separate key that is itself protected by the Android Keystore; an older version of PrintCtrl can't read it and would just start its checks fresh. Server addresses and settings are not encrypted. With the app lock on, the job pictures cached on disk are deleted every time PrintCtrl locks.
 - **Answers are size-limited:** a server that sends a huge answer or picture can't make PrintCtrl run out of memory; the answer is refused with a message.
 - **On-screen privacy:** the screen where you type an API key or password always blocks screenshots; **Hide in screenshots** and **Hide in recent apps** (both off by default) cover the rest of the app.
