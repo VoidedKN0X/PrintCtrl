@@ -4,6 +4,18 @@ What changed in each PrintCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.1 (2026-12-23)
+
+Checked on a test phone (Galaxy S9, Android 16) with test builds of this version, stand-in servers and made-up data: the update over 1.20.0 keeps the server and the PIN; a reset that was cut off right after confirming is finished at the next start, with the servers gone and the lock off; a normal reset; skipping a part with a tap on its name; opening items with a tap and a long press. With a spool list open and one change a second, the app used 1.5 to 1.9 seconds of processor time per 15 seconds in the background in 1.20.0 (3 runs), and 0 to 0.07 now; coming back connects again and the list is where it was. What happens when something can't be deleted is checked by automatic tests only.
+
+### Security
+- **"Forgot PIN?" can no longer be cut off halfway.** The app now first writes down that a reset was started, then starts again, deletes everything and takes the lock off as the very last step. If the app is closed, crashes or the phone goes off in between, the next start finishes the reset before anything is shown. Before, closing the app in the middle could leave printers or saved keys on the phone. If something can not be deleted, the lock stays on and the app says so.
+- The text before a reset now also says that the app's settings are erased.
+
+### Fixed
+- **Less battery:** the live connection to Spoolman of the spool pages closes when you leave the app. When you come back it opens again and what you see is brought up to date. Before, it stayed open in the background for as long as the page was open.
+- **Skip parts:** the whole row ticks a part, not just the small box.
+
 ## v1.20.0 (2026-12-22)
 
 ### Changed

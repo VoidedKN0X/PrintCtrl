@@ -1,5 +1,7 @@
 package com.vknxworks.printctrl.ui.printers
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import com.vknxworks.printctrl.ui.components.WhileOnScreen
 import com.vknxworks.printctrl.ui.theme.CtrlShapes
 import com.vknxworks.printctrl.ui.components.CtrlSwitch
@@ -432,12 +434,14 @@ fun SkipObjectsDialog(api: BambuddyClient, printerId: Int, onDismiss: () -> Unit
                 objects.size < 2 -> Text(stringResource(R.string.skip_none))
                 else -> Column(Modifier.verticalScroll(rememberScrollState())) {
                     objects.forEach { o ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(
-                                checked = o.skipped || o.id in chosen,
-                                enabled = !o.skipped,
-                                onCheckedChange = { on -> chosen = if (on) chosen + o.id else chosen - o.id },
-                            )
+                        // The whole row ticks the object; TalkBack reads its name with the box.
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .toggleable(o.skipped || o.id in chosen, enabled = !o.skipped, role = Role.Checkbox) { on -> chosen = if (on) chosen + o.id else chosen - o.id }
+                                .heightIn(min = 48.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = o.skipped || o.id in chosen, enabled = !o.skipped, onCheckedChange = null, modifier = Modifier.padding(12.dp))
                             Text(
                                 o.name.ifBlank { "#${o.id}" } + if (o.skipped) "  (${context.getString(R.string.skipped)})" else "",
                                 style = MaterialTheme.typography.bodyMedium,

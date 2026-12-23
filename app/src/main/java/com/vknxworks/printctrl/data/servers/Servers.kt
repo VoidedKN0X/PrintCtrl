@@ -120,11 +120,6 @@ class ServerStore(private val context: Context, scope: CoroutineScope) {
         }
     }
 
-    /** Removes both servers and their secrets ("Forgot PIN?"). */
-    suspend fun removeAll() {
-        context.appDataStore.edit { it.remove(key) }
-    }
-
     /** Makes saved address [index] the one used for [kind], until the user picks another one. */
     suspend fun setActive(kind: ServerKind, index: Int) {
         context.appDataStore.edit { prefs ->

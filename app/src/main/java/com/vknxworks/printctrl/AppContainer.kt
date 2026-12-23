@@ -7,6 +7,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.vknxworks.printctrl.data.auth.KeystoreCrypto
 import com.vknxworks.printctrl.data.bambuddy.BambuddyClient
+import com.vknxworks.printctrl.data.lock.LockReset
 import com.vknxworks.printctrl.data.lock.LockVault
 import com.vknxworks.printctrl.ui.lock.AppLock
 import kotlinx.coroutines.flow.drop
@@ -196,13 +197,14 @@ class AppContainer(val context: Context) {
         vault.disable()
     }
 
-    /** "Forgot PIN?": the sealed secrets can't be read any more, so remove both servers and start over. */
-    suspend fun forgetEverything() {
-        servers.removeAll()
-        forgetServerData(ServerKind.BAMBUDDY)
-        forgetServerData(ServerKind.SPOOLMAN)
-        vault.disable()
-        AppLock.markUnlocked()
+    /**
+     * "Forgot PIN?": the sealed secrets can't be read any more, so everything PrintCtrl keeps goes and it starts over.
+     * Started here, finished by the next start of the app ([LockReset]).
+     */
+    fun forgetEverything() = LockReset.start(appScope, context, vault) {
+        // The push app forgets PrintCtrl too.
+        com.vknxworks.printctrl.notify.UnifiedPush.unregister(context)
+        true
     }
 
     /** The app lock is on and PrintCtrl is locked right now. */

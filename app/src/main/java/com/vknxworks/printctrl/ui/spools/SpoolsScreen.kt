@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.spools
 
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.graphics.luminance
 import com.vknxworks.printctrl.ui.components.swatchOutline
@@ -46,6 +47,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -151,7 +153,10 @@ private fun SpoolBrowser(api: SpoolmanClient) {
 
     // Live: a spool's weight changes while a print runs; replace it in place.
     val current by rememberUpdatedState(list)
-    DisposableEffect(api) {
+    // Only while the app is on screen: the connection closes in the background, and coming back catches up.
+    var away by remember { mutableStateOf(false) }
+    LifecycleStartEffect(api) {
+        if (away) current.catchUp()
         val ws = api.watchSpools(
             onChange = { change ->
                 android.os.Handler(android.os.Looper.getMainLooper()).post {
@@ -167,7 +172,7 @@ private fun SpoolBrowser(api: SpoolmanClient) {
             },
             onEnd = { },
         )
-        onDispose { ws.cancel() }
+        onStopOrDispose { ws.cancel(); away = true }
     }
 
     Column(Modifier.readableWidth().fillMaxSize()) {

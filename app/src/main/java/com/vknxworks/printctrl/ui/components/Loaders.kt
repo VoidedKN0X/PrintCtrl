@@ -161,6 +161,26 @@ class PagedLoader<T>(
         }
     }
 
+    /** Fetches what is already shown once more, in place: nothing moves on screen, and a failure changes nothing. */
+    fun catchUp() {
+        if (loading) return
+        scope.launch {
+            try {
+                val shown = items.size
+                val (page, count) = fetch(0, maxOf(shown, pageSize))
+                if (loading || items.size != shown) return@launch
+                androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
+                    items.clear()
+                    items.addAll(page)
+                    total = if (page.isEmpty()) 0 else count
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
     /** Reloads from the start, keeping the old list on screen until the first page arrives. */
     fun refresh() {
         job?.cancel()

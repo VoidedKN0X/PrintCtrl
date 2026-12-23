@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.spools
 
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.vknxworks.printctrl.ui.theme.pulseBackground
 import androidx.compose.ui.graphics.luminance
 import com.vknxworks.printctrl.ui.theme.CtrlShapes
@@ -99,12 +100,15 @@ fun SpoolDetailScreen(spoolId: Int) {
     val loader = rememberLoader("spool:$spoolId:${api?.conn?.key}") { (api ?: throw UserMessageException(R.string.err_spoolman_not_connected)).spool(spoolId) }
 
     // Live: weight changes while a print runs show up straight away.
-    DisposableEffect(api) {
+    // Only while the app is on screen: the connection closes in the background, and coming back catches up.
+    var away by remember { mutableStateOf(false) }
+    LifecycleStartEffect(api) {
+        if (away) loader.reload(silent = true)
         val ws = api?.watchSpools(
             onChange = { change -> if (change.spool.id == spoolId && change.type == "updated") loader.reload(silent = true) },
             onEnd = { },
         )
-        onDispose { ws?.cancel() }
+        onStopOrDispose { ws?.cancel(); away = true }
     }
 
     Scaffold(

@@ -81,7 +81,8 @@ object ProgressWidget {
     }
 
     /** Draws the last known state again (a new widget, the launcher restarting, the phone starting). */
-    fun redraw(context: Context, widgets: IntArray) {
+    fun redraw(context: Context, widgets: IntArray = ids(context)) {
+        if (widgets.isEmpty()) return
         val state = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_STATE, null) ?: "idle"
         AppWidgetManager.getInstance(context).updateAppWidget(widgets, views(context, state))
     }

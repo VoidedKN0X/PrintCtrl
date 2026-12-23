@@ -349,6 +349,11 @@ fun AppLockGate(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val c = context.container
     val vault = c.vault
+    // "Forgot PIN?" was confirmed: nothing to see while the app starts again.
+    if (vault.unfinishedReset != null) {
+        Box(Modifier.fillMaxSize())
+        return
+    }
     if (vault.enabled && !AppLock.unlocked) {
         // Locked as the app closes (Back on the first screen, swiped away): the lock screen isn't put on a
         // window that's going away. PrintCtrl stays locked and opens on the lock screen next time.
@@ -512,11 +517,11 @@ private fun PinLockScreen() {
         CtrlAlertDialog(
             onDismissRequest = { forgetting = false },
             title = { Text(stringResource(R.string.lock_forgot_title)) },
-            text = { Text(stringResource(R.string.lock_forgot_body)) },
+            text = { Text(stringResource(R.string.lock_forgot_body), Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
                 TextButton(onClick = {
                     forgetting = false
-                    AppLock.confirmReset(context, activity, onError = { message = it }) { scope.launch { c.forgetEverything() } }
+                    AppLock.confirmReset(context, activity, onError = { message = it }) { c.forgetEverything() }
                 }) { Text(stringResource(R.string.lock_forgot_confirm), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton(onClick = { forgetting = false }) { Text(stringResource(R.string.cancel)) } },
