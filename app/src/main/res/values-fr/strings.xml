@@ -74,6 +74,7 @@
     <string name="error_login_lost">Ce téléphone ne peut plus ouvrir la clé API ou le mot de passe enregistré pour %1$s. Rien n\'a été envoyé au serveur. Saisissez-le à nouveau : page Vous, sous Serveurs.</string>
     <string name="error_login_busy">Le stockage sécurisé du téléphone n\'a pas répondu, la clé API ou le mot de passe pour %1$s n\'a donc pas pu être lu. Réessayez dans un instant.</string>
     <string name="setup_not_saved">Le serveur répond, mais le stockage sécurisé du téléphone n\'a pas pu enregistrer la connexion. Rien n\'a été modifié. Réessayez, ou redémarrez d\'abord le téléphone.</string>
+    <string name="setup_secret_again">Cette adresse est celle d\'un autre serveur que celui de la clé API ou du mot de passe enregistré. Saisissez-le à nouveau pour ce serveur.</string>
     <string name="servers_damaged">La liste des serveurs enregistrée sur ce téléphone est illisible : elle est endommagée ou a été écrite par une version plus récente de PrintCtrl. Elle reste enregistrée si vous ajoutez des serveurs ici. Si vous avez installé une ancienne version, mettez d\'abord PrintCtrl à jour.</string>
     <plurals name="setup_ok_bambuddy">
         <item quantity="one">Connecté à Bambuddy %1$s avec %2$d imprimante.</item>

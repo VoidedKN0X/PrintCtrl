@@ -63,13 +63,14 @@ import com.vknxworks.printctrl.AppContainer
 import com.vknxworks.printctrl.R
 import com.vknxworks.printctrl.container
 import com.vknxworks.printctrl.data.auth.SavedSecrets
-import com.vknxworks.printctrl.data.auth.Secret
 import com.vknxworks.printctrl.data.bambuddy.BambuddyClient
 import com.vknxworks.printctrl.data.net.CleartextPolicy
 import com.vknxworks.printctrl.data.net.Tls
 import com.vknxworks.printctrl.data.net.UserMessageException
 import com.vknxworks.printctrl.data.net.origin
 import com.vknxworks.printctrl.data.servers.SavedLogin
+import com.vknxworks.printctrl.data.servers.SecretNeededAgain
+import com.vknxworks.printctrl.data.servers.SecretNotReadable
 import com.vknxworks.printctrl.data.servers.ServerClients
 import com.vknxworks.printctrl.data.servers.ServerConfig
 import com.vknxworks.printctrl.data.servers.ServerConnection
@@ -131,12 +132,16 @@ fun ServerSetupScreen(kind: ServerKind, onDone: () -> Unit, onCancel: (() -> Uni
     val passwordSaved = existing?.password != null
     val canSubmit = address.isNotBlank() && !busy
 
-    /** A saved secret, for a field left empty. Throws when it can't be opened: saving would lose it, and nothing is sent without it. */
-    suspend fun saved(secret: String?): String? = withContext(Dispatchers.IO) {
-        when (val read = SavedSecrets.texts.read(secret, wait = true)) {
-            is Secret.Text -> read.value.ifEmpty { null }
-            Secret.Locked -> null
-            is Secret.Unreadable -> throw ServerClients.signInLost(kind, read.busy)
+    /** A saved secret, for a field left empty; see [ServerConfig.keep]. When it throws, nothing was sent or saved. */
+    suspend fun saved(first: HttpUrl, secret: (ServerConfig) -> String?): String? = withContext(Dispatchers.IO) {
+        // As it's saved now, not when this page opened: unlocking may have written it again since.
+        val now = c.servers.setup.value?.get(kind) ?: return@withContext null
+        try {
+            now.keep(secret(now), first)
+        } catch (e: SecretNeededAgain) {
+            throw UserMessageException(R.string.setup_secret_again)
+        } catch (e: SecretNotReadable) {
+            throw ServerClients.signInLost(kind, e.busy)
         }
     }
 
@@ -150,11 +155,11 @@ fun ServerSetupScreen(kind: ServerKind, onDone: () -> Unit, onCancel: (() -> Uni
         result = null
         scope.launch {
             try {
-                val key = apiKey.trim().ifEmpty { if (keySaved) saved(existing?.apiKey) else null }
-                val user = username.trim().ifEmpty { null }
-                val pass = password.ifEmpty { if (passwordSaved && user != null) saved(existing?.password) else null }
                 val typed = listOf(address, second).map { it.trim() }.filter { it.isNotEmpty() }
                 val urls = typed.map { normalize(it) ?: throw IOException(context.getString(R.string.setup_bad_address, it)) }
+                val key = apiKey.trim().ifEmpty { if (keySaved) saved(urls.first()) { it.apiKey } else null }
+                val user = username.trim().ifEmpty { null }
+                val pass = password.ifEmpty { if (passwordSaved && user != null) saved(urls.first()) { it.password } else null }
                 // A plain HTTP address that wasn't in use before: only on your own network (home, VPN), never
                 // across the internet. Addresses of servers saved earlier keep working.
                 for (u in urls) if (!u.isHttps && !CleartextPolicy.isAllowed(u)) {

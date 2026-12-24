@@ -33,6 +33,10 @@ object KnownPrinters {
     @Volatile
     private var last: List<KnownPrinter>? = null
 
+    /** [last] couldn't be encrypted yet, so what is saved is older. */
+    @Volatile
+    private var unsaved = false
+
     fun read(context: Context): List<KnownPrinter> {
         last?.let { return it }
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
@@ -48,11 +52,13 @@ object KnownPrinters {
     /** Saves the ids and names of [printers]; writes only when they changed. */
     fun save(context: Context, printers: List<LivePrinter>) {
         val now = printers.map { KnownPrinter(it.id, it.name) }
-        if (now == last) return
+        if (now == last && !unsaved) return
         last = now
-        // Without a data key they are only remembered while the app runs.
+        // Without a data key they are only remembered while the app runs, and saved at the first chance.
+        unsaved = true
         val sealed = SealedText.seal(DataAtRest.key(context), json.encodeToString(serializer, now)) ?: return
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, sealed).apply()
+        unsaved = false
         dropWidgetLeftovers(context)
     }
 
@@ -60,6 +66,7 @@ object KnownPrinters {
     fun clear(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
         last = null
+        unsaved = false
         dropWidgetLeftovers(context)
     }
 

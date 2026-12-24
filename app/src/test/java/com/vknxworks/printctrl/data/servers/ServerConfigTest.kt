@@ -7,6 +7,7 @@ import com.vknxworks.printctrl.data.auth.Sealer
 import com.vknxworks.printctrl.data.auth.Secret
 import com.vknxworks.printctrl.data.auth.SecretBox
 import com.vknxworks.printctrl.data.auth.StorageBusyException
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -92,5 +93,29 @@ class ServerConfigTest {
         lock.isOpen = false
         assertEquals(SavedLogin(), sealed.login(ServerKind.BAMBUDDY, texts = texts))
         assertThrows(LockedException::class.java) { sealed.resealed(false, texts) }
+    }
+
+    private val home = saved.copy(addresses = listOf("https://print.example.org", "http://192.168.0.10:8000"))
+    private fun ServerConfig.keepFor(first: String) = keep(apiKey, first.toHttpUrl(), texts)
+
+    @Test fun anEmptyFieldKeepsTheSavedSecretOrStops() {
+        assertEquals("k1", home.keepFor("https://print.example.org"))
+        assertEquals(null, home.copy(apiKey = null).keepFor("https://print.example.org"))
+        // Never "no key" for one that is there but can't be read: that would be saved over it.
+        box.failing = 2
+        assertEquals(true, assertThrows(SecretNotReadable::class.java) { home.keepFor("https://print.example.org") }.busy)
+        box.failing = 0
+        box.dead = setOf("old")
+        assertEquals(false, assertThrows(SecretNotReadable::class.java) { home.keepFor("https://print.example.org") }.busy)
+        lock.isOpen = false
+        assertThrows(SecretNotReadable::class.java) { home.copy(apiKey = "new:<k1").keepFor("https://print.example.org") }
+    }
+
+    @Test fun aSavedSecretIsNotForAnotherServer() {
+        assertEquals("k1", home.keepFor("http://192.168.0.10:8000"))
+        assertEquals("k1", home.keepFor("https://192.168.0.10:8000"))
+        for (other in listOf("https://other.example.org", "https://print.example.org:8443", "http://print.example.org", "http://192.168.0.11:8000")) {
+            assertThrows(other, SecretNeededAgain::class.java) { home.keepFor(other) }
+        }
     }
 }

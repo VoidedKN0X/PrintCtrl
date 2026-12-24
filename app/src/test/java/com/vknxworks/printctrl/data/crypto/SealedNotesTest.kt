@@ -47,9 +47,14 @@ class SealedNotesTest {
 
     @Test fun anOrdinaryNoteFromBeforeIsReadAndEncrypted() {
         map["p1"] = "a"
+        val working = key
+        key = null
+        assertEquals("a", notes()["p1"])
+        assertEquals("a", map["p1"])
+        // The first time it's read with a key.
+        key = working
         val n = notes()
         assertEquals("a", n["p1"])
-        n["p1"] = "a"
         assertTrue(SealedText.isSealed(map["p1"] as String))
         assertEquals("a", n["p1"])
     }

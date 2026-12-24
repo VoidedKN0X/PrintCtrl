@@ -15,6 +15,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import java.io.IOException
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 enum class ServerKind { BAMBUDDY, SPOOLMAN }
 
@@ -70,6 +73,21 @@ data class ServerConfig(
         }
     }
 
+    /**
+     * The saved [secret] in plain text, for a field left empty while changing this server, whose first address is now
+     * [first]. Null only when none was saved. One that can't be read throws, so that nothing is saved over it, and so does
+     * one that would go to another server than it was saved for. Off the main thread.
+     */
+    fun keep(secret: String?, first: HttpUrl, texts: SavedTexts = SavedSecrets.texts): String? {
+        if (secret == null) return null
+        if (addresses.none { sameServer(it, first) }) throw SecretNeededAgain()
+        return when (val read = texts.read(secret, wait = true)) {
+            is Secret.Text -> read.value.ifEmpty { null }
+            Secret.Locked -> throw SecretNotReadable(busy = true)
+            is Secret.Unreadable -> throw SecretNotReadable(read.busy)
+        }
+    }
+
     /** Whether a secret is (or, when it can't be read now, could be) sealed with the app lock. */
     val anySealed: Boolean get() = listOfNotNull(apiKey, password).any(SavedSecrets::maybeSealed)
 
@@ -79,6 +97,17 @@ data class ServerConfig(
      */
     fun resealed(seal: Boolean, texts: SavedTexts = SavedSecrets.texts): ServerConfig =
         copy(apiKey = texts.again(apiKey, seal), password = texts.again(password, seal))
+}
+
+class SecretNeededAgain : IOException()
+class SecretNotReadable(val busy: Boolean) : IOException()
+
+/** The same host and port, and not from HTTPS to plain HTTP. */
+private fun sameServer(saved: String, now: HttpUrl): Boolean {
+    val before = saved.toHttpUrlOrNull() ?: return false
+    fun HttpUrl.isDefaultPort() = port == HttpUrl.defaultPort(scheme)
+    return before.host == now.host && (now.isHttps || !before.isHttps) &&
+        (before.port == now.port || (before.isDefaultPort() && now.isDefaultPort()))
 }
 
 /** Both servers are optional, but the app needs at least one. */
