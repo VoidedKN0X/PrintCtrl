@@ -49,9 +49,10 @@ object KnownPrinters {
     fun save(context: Context, printers: List<LivePrinter>) {
         val now = printers.map { KnownPrinter(it.id, it.name) }
         if (now == last) return
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(KEY, SealedText.seal(DataAtRest.key(context), json.encodeToString(serializer, now))).apply()
         last = now
+        // Without a data key they are only remembered while the app runs.
+        val sealed = SealedText.seal(DataAtRest.key(context), json.encodeToString(serializer, now)) ?: return
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, sealed).apply()
         dropWidgetLeftovers(context)
     }
 

@@ -5,7 +5,7 @@ import java.io.File
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
-import com.vknxworks.printctrl.data.auth.KeystoreCrypto
+import com.vknxworks.printctrl.data.auth.SavedSecrets
 import com.vknxworks.printctrl.data.bambuddy.BambuddyClient
 import com.vknxworks.printctrl.data.lock.LockReset
 import com.vknxworks.printctrl.data.lock.LockVault
@@ -79,9 +79,9 @@ class AppContainer(val context: Context) {
 
     /**
      * The app lock's PIN, fingerprint key and the key that seals the API key and proxy login while locked.
-     * Handed to KeystoreCrypto before anything reads a saved secret.
+     * Handed to SavedSecrets before anything reads a saved secret.
      */
-    val vault = LockVault(context, "printctrl").also { KeystoreCrypto.vault = it }
+    val vault = LockVault(context, "printctrl").also { SavedSecrets.vault = it }
 
     val settings = SettingsRepository(context, appScope)
     val servers = ServerStore(context, appScope)
@@ -139,9 +139,9 @@ class AppContainer(val context: Context) {
         when (kind) {
             ServerKind.BAMBUDDY -> {
                 runCatching { KnownPrinters.clear(context) }
-                listOf("first_layer", "print_events", com.vknxworks.printctrl.notify.DryingWatch.PREFS).forEach { name ->
-                    context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().apply()
-                }
+                events.clear()
+                firstLayer.clear()
+                context.getSharedPreferences(com.vknxworks.printctrl.notify.DryingWatch.PREFS, Context.MODE_PRIVATE).edit().clear().apply()
                 context.cacheDir.listFiles()?.filter { it.name.startsWith("timelapse-") }?.forEach { it.delete() }
                 clearPhotoCache(0L)
                 runCatching {
@@ -188,10 +188,21 @@ class AppContainer(val context: Context) {
         // Unlocked first, so the lock screen doesn't flash up while the PIN is being saved.
         AppLock.markUnlocked()
         withContext(Dispatchers.Default) { vault.setUp(pin) }
-        servers.applySealing(shouldSeal())
+        // The PIN counts from here on; what fails now is done at the next unlock.
+        runCatching { servers.applySealing(shouldSeal()) }
     }
 
-    /** Turns the app lock off (after the PIN was confirmed): secrets go back to Keystore-only encryption. */
+    /**
+     * The PIN chosen after resetting a lock whose key was lost. It takes the place of the old one in one step. Servers and
+     * settings stay; an API key or password sealed with the lost lock can't be opened any more, and PrintCtrl asks for it again.
+     */
+    suspend fun resetLostLock(pin: String) {
+        withContext(Dispatchers.Default) { vault.setUp(pin) }
+        // Locked while the PIN was being saved: the new PIN counts, and it is asked for now.
+        if (vault.isOpen) onUnlocked() else AppLock.lock()
+    }
+
+    /** Turns the app lock off (after the PIN was confirmed): secrets go back to Keystore-only encryption. Throws, still on, when they can't. */
     suspend fun disableLock() {
         servers.applySealing(false)
         vault.disable()
@@ -279,8 +290,10 @@ class AppContainer(val context: Context) {
     }
 
     init {
-        KeystoreCrypto.sealing = { vault.enabled && !settings.settings.value.backgroundUse }
+        SavedSecrets.sealing = { vault.enabled && !settings.settings.value.backgroundUse }
         AppLock.onLocked = { onLocked() }
+        // Without the lock's seal nothing else moves the secrets to a new Keystore key, while the old one still works.
+        if (!vault.enabled) appScope.launch(Dispatchers.IO) { runCatching { servers.applySealing(false) } }
         // Turning notifications or the progress notification on unseals the secrets (they sign in while
         // PrintCtrl is locked), and turning both off seals them again. Only possible while unlocked.
         appScope.launch {

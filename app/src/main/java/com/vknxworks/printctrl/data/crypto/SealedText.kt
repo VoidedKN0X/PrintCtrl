@@ -7,8 +7,8 @@ import java.util.Base64
  *
  *     "PRINTCTRL-REST1:" + Base64 of a [SealedFile] blob
  *
- * A value that doesn't start with that marker is an ordinary value from before encryption (or from a run
- * without a data key) and is used as it is, so both kinds work side by side.
+ * A value that doesn't start with that marker is an ordinary value from before encryption and is used as it is, so
+ * both kinds work side by side.
  */
 object SealedText {
     private const val PREFIX = "PRINTCTRL-REST1:"
@@ -16,16 +16,16 @@ object SealedText {
     fun isSealed(stored: String): Boolean = stored.startsWith(PREFIX)
 
     /**
-     * [plain] sealed with [key]. Without a key, or when the sealed copy can't be opened again, [plain] itself:
-     * the value is then saved the ordinary way, exactly as before encryption.
+     * [plain] sealed with [key]. Null without a key, or when the sealed copy can't be opened again: nothing is saved
+     * then, never the ordinary text instead.
      */
-    fun seal(key: ByteArray?, plain: String): String {
-        if (key == null) return plain
+    fun seal(key: ByteArray?, plain: String): String? {
+        if (key == null) return null
         return try {
-            val sealed = SealedFile.sealChecked(key, plain.toByteArray(Charsets.UTF_8)) ?: return plain
+            val sealed = SealedFile.sealChecked(key, plain.toByteArray(Charsets.UTF_8)) ?: return null
             PREFIX + Base64.getEncoder().encodeToString(sealed)
         } catch (e: Throwable) {
-            plain
+            null
         }
     }
 

@@ -1,6 +1,8 @@
 package com.vknxworks.printctrl.data.servers
 
+import com.vknxworks.printctrl.R
 import com.vknxworks.printctrl.data.net.Tls
+import com.vknxworks.printctrl.data.net.UserMessageException
 import com.vknxworks.printctrl.data.net.origin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,10 +35,10 @@ object ServerClients {
         base: OkHttpClient,
         kind: ServerKind,
         url: HttpUrl,
-        apiKey: String?,
         username: String?,
-        password: String?,
         pin: String?,
+        /** Asked at every request until it isn't [SavedLogin.busy] any more. */
+        login: () -> SavedLogin,
     ): OkHttpClient {
         val origin = url.origin()
         val b = base.newBuilder()
@@ -45,11 +47,14 @@ object ServerClients {
         b.interceptors().add(0, okhttp3.Interceptor { chain ->
             val req = chain.request()
             if (req.url.origin() != origin) return@Interceptor chain.proceed(req)
+            val with = login()
+            // Without its login nothing goes to the server.
+            if (with.lost) throw signInLost(kind, with.busy)
             val nb = req.newBuilder()
             when (kind) {
-                ServerKind.BAMBUDDY -> if (!apiKey.isNullOrBlank()) nb.header("X-API-Key", apiKey)
+                ServerKind.BAMBUDDY -> if (!with.apiKey.isNullOrBlank()) nb.header("X-API-Key", with.apiKey)
                 ServerKind.SPOOLMAN -> if (!username.isNullOrBlank()) {
-                    nb.header("Authorization", Credentials.basic(username, password.orEmpty()))
+                    nb.header("Authorization", Credentials.basic(username, with.password.orEmpty()))
                 }
             }
             // Spoolman refuses writes that carry a browser Origin header; the app never sends one.
@@ -66,9 +71,20 @@ object ServerClients {
         return b.build()
     }
 
-    fun build(base: OkHttpClient, kind: ServerKind, url: HttpUrl, config: ServerConfig): OkHttpClient =
-        build(base, kind, url, config.apiKeyPlain(), config.username, config.passwordPlain(), config.pins[url.origin()])
+    fun build(base: OkHttpClient, kind: ServerKind, url: HttpUrl, config: ServerConfig): OkHttpClient {
+        // Read once and kept in memory. Only while the phone's secure storage doesn't answer it's read again.
+        var known = config.login(kind)
+        return build(base, kind, url, config.username, config.pins[url.origin()]) {
+            if (known.busy) known = config.login(kind, wait = true)
+            known
+        }
+    }
 
+    /** The saved API key or password can't be opened on this phone; nothing was sent. */
+    fun signInLost(kind: ServerKind, busy: Boolean) = UserMessageException(
+        if (busy) R.string.error_login_busy else R.string.error_login_lost,
+        if (kind == ServerKind.BAMBUDDY) "Bambuddy" else "Spoolman",
+    )
 }
 
 /**

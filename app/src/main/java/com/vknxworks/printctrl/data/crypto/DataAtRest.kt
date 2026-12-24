@@ -17,12 +17,12 @@ object DataAtRest {
     }
 
     /**
-     * The data key, made the first time it's needed, or null when there is none to be had (the caller then
-     * reads and writes ordinary values as before). Slow the first time in a run (it asks the phone's secure
+     * The data key, made the first time it's needed, or null when there is none to be had right now (the
+     * caller then saves nothing). Slow the first time in a run (it asks the phone's secure
      * hardware): never call it on the main thread.
      */
     fun key(context: Context): ByteArray? = try {
-        store(context).get(create = true)
+        store(context).get()
     } catch (e: Throwable) {
         null
     }

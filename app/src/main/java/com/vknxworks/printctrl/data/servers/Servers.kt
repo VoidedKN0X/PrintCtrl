@@ -3,7 +3,9 @@ package com.vknxworks.printctrl.data.servers
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.vknxworks.printctrl.data.auth.KeystoreCrypto
+import com.vknxworks.printctrl.data.auth.SavedSecrets
+import com.vknxworks.printctrl.data.auth.SavedTexts
+import com.vknxworks.printctrl.data.auth.Secret
 import com.vknxworks.printctrl.data.net.CleartextPolicy
 import com.vknxworks.printctrl.data.settings.appDataStore
 import kotlinx.coroutines.CoroutineScope
@@ -15,6 +17,19 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 enum class ServerKind { BAMBUDDY, SPOOLMAN }
+
+/** What a server is signed in to with, decrypted. Both are null while they're sealed and PrintCtrl is locked. */
+data class SavedLogin(
+    val apiKey: String? = null,
+    val password: String? = null,
+    /** There is a saved one, but it can't be opened on this phone now: nothing may be sent without it. */
+    val lost: Boolean = false,
+    /** That is only because the phone's secure storage didn't answer, so it may open soon. */
+    val busy: Boolean = false,
+) {
+    /** Never the secrets themselves, so they can't end up in a log, an error or a crash report. */
+    override fun toString(): String = "SavedLogin(lost=$lost, busy=$busy)"
+}
 
 /**
  * One server as the user set it up: one or two [addresses] (for example a home and a remote one), of
@@ -44,25 +59,26 @@ data class ServerConfig(
     /** Index of [activeAddress] in [addresses]. */
     val activeIndex: Int get() = if (active in addresses.indices) active else 0
 
-    /** Null while it's sealed with the app lock and PrintCtrl is locked. */
-    fun apiKeyPlain(): String? = apiKey?.let { KeystoreCrypto.decryptSecret(it) }
-    fun passwordPlain(): String? = password?.let { KeystoreCrypto.decryptSecret(it) }
-
-    /** Whether a secret is sealed with the app lock. */
-    val anySealed: Boolean get() = listOfNotNull(apiKey, password).any(KeystoreCrypto::isSealed)
-
-    /** The same secrets, sealed with the app lock or not as [seal] says. Null when a sealed one can't be opened. */
-    fun resealed(seal: Boolean): ServerConfig? {
-        fun one(enc: String?): Result<String?> {
-            // Already as asked: keep it as it is, so the setup (and the connections built from it) don't change.
-            if (enc == null || KeystoreCrypto.isSealed(enc) == seal) return Result.success(enc)
-            val plain = KeystoreCrypto.decryptSecret(enc) ?: return Result.failure(IllegalStateException("locked"))
-            return Result.success(KeystoreCrypto.encryptSecret(plain, seal))
+    /** What to sign in to a [kind] server with. [wait]: when it can't be opened, once more a moment later; off the main thread. */
+    fun login(kind: ServerKind, wait: Boolean = false, texts: SavedTexts = SavedSecrets.texts): SavedLogin {
+        // Bambuddy only takes the API key, and Spoolman only the login of a proxy in front of it.
+        val saved = if (kind == ServerKind.BAMBUDDY) apiKey else password.takeIf { !username.isNullOrBlank() }
+        return when (val read = texts.read(saved, wait)) {
+            is Secret.Text -> read.value.ifEmpty { null }.let { if (kind == ServerKind.BAMBUDDY) SavedLogin(apiKey = it) else SavedLogin(password = it) }
+            Secret.Locked -> SavedLogin()
+            is Secret.Unreadable -> SavedLogin(lost = true, busy = read.busy)
         }
-        val key = one(apiKey).getOrElse { return null }
-        val pass = one(password).getOrElse { return null }
-        return copy(apiKey = key, password = pass)
     }
+
+    /** Whether a secret is (or, when it can't be read now, could be) sealed with the app lock. */
+    val anySealed: Boolean get() = listOfNotNull(apiKey, password).any(SavedSecrets::maybeSealed)
+
+    /**
+     * The same secrets, sealed with the app lock or not as [seal] says, with a newer Keystore key if they have an old one.
+     * One that is already so, or can't be opened any more, stays as it is. Throws when one can't be written the other way now.
+     */
+    fun resealed(seal: Boolean, texts: SavedTexts = SavedSecrets.texts): ServerConfig =
+        copy(apiKey = texts.again(apiKey, seal), password = texts.again(password, seal))
 }
 
 /** Both servers are optional, but the app needs at least one. */
@@ -87,16 +103,29 @@ class ServerStore(private val context: Context, scope: CoroutineScope) {
     /** Null until loaded from disk. */
     val setup: StateFlow<ServerSetup?> = context.appDataStore.data
         .map { prefs ->
-            val s = prefs[key]?.let { runCatching { StoreJson.decodeFromString(ServerSetup.serializer(), it) }.getOrNull() } ?: ServerSetup()
+            val read = decode(prefs[key])
+            damaged = prefs[key] != null && read == null
+            val s = read ?: ServerSetup()
             // Plain HTTP stays allowed for addresses the user chose before.
             listOfNotNull(s.bambuddy, s.spoolman).flatMap { it.addresses }.forEach(CleartextPolicy::allowServer)
             s
         }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
+    /** There are saved servers, but the list can't be read. It is put aside, never written over. */
+    @Volatile
+    var damaged: Boolean = false
+        private set
+
+    private fun decode(saved: String?): ServerSetup? =
+        saved?.let { runCatching { StoreJson.decodeFromString(ServerSetup.serializer(), it) }.getOrNull() }
+
     suspend fun save(kind: ServerKind, config: ServerConfig?) {
         context.appDataStore.edit { prefs ->
-            val current = prefs[key]?.let { runCatching { StoreJson.decodeFromString(ServerSetup.serializer(), it) }.getOrNull() } ?: ServerSetup()
+            val read = decode(prefs[key])
+            // The first new list after one that couldn't be read: the old text stays, under another name.
+            if (read == null) prefs[key]?.let { prefs[stringPreferencesKey("servers_unreadable_" + System.currentTimeMillis())] = it }
+            val current = read ?: ServerSetup()
             val next = when (kind) {
                 ServerKind.BAMBUDDY -> current.copy(bambuddy = config)
                 ServerKind.SPOOLMAN -> current.copy(spoolman = config)
@@ -108,14 +137,14 @@ class ServerStore(private val context: Context, scope: CoroutineScope) {
     /** Whether any saved secret is sealed with the app lock, so it can't be read while locked. */
     fun anySealed(): Boolean = setup.value?.let { s -> listOfNotNull(s.bambuddy, s.spoolman).any { it.anySealed } } == true
 
-    /** Seals or unseals every saved secret to match [seal]. Only while unlocked; one that can't be opened stays as it is. */
+    /**
+     * Seals or unseals every saved secret to match [seal]. All or nothing: throws, with nothing changed, when one can't be
+     * written the other way now. One that can't be opened any more stays as it is.
+     */
     suspend fun applySealing(seal: Boolean) {
         context.appDataStore.edit { prefs ->
-            val current = prefs[key]?.let { runCatching { StoreJson.decodeFromString(ServerSetup.serializer(), it) }.getOrNull() } ?: return@edit
-            val next = ServerSetup(
-                bambuddy = current.bambuddy?.let { it.resealed(seal) ?: it },
-                spoolman = current.spoolman?.let { it.resealed(seal) ?: it },
-            )
+            val current = decode(prefs[key]) ?: return@edit
+            val next = ServerSetup(bambuddy = current.bambuddy?.resealed(seal), spoolman = current.spoolman?.resealed(seal))
             if (next != current) prefs[key] = StoreJson.encodeToString(ServerSetup.serializer(), next)
         }
     }
@@ -123,7 +152,7 @@ class ServerStore(private val context: Context, scope: CoroutineScope) {
     /** Makes saved address [index] the one used for [kind], until the user picks another one. */
     suspend fun setActive(kind: ServerKind, index: Int) {
         context.appDataStore.edit { prefs ->
-            val current = prefs[key]?.let { runCatching { StoreJson.decodeFromString(ServerSetup.serializer(), it) }.getOrNull() } ?: return@edit
+            val current = decode(prefs[key]) ?: return@edit
             val cfg = current[kind] ?: return@edit
             if (index !in cfg.addresses.indices || cfg.active == index) return@edit
             val updated = cfg.copy(active = index)

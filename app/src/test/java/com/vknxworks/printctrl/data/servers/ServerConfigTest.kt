@@ -1,7 +1,14 @@
 package com.vknxworks.printctrl.data.servers
 
 import org.junit.Assert.assertEquals
+import com.vknxworks.printctrl.data.auth.LockedException
+import com.vknxworks.printctrl.data.auth.SavedTexts
+import com.vknxworks.printctrl.data.auth.Sealer
+import com.vknxworks.printctrl.data.auth.Secret
+import com.vknxworks.printctrl.data.auth.SecretBox
+import com.vknxworks.printctrl.data.auth.StorageBusyException
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 /** Which saved address is in use: only ever the one the user picked. */
@@ -29,5 +36,61 @@ class ServerConfigTest {
     @Test fun noAddressesNoConnection() {
         assertNull(ServerConfig().activeAddress())
         assertEquals(0, ServerConfig().activeIndex)
+    }
+
+    private class Box : SecretBox {
+        var failing = 0
+        var dead = setOf<String>()
+        override fun encrypt(plain: String) = "new:$plain"
+        override fun decrypt(encoded: String): Secret = when {
+            encoded.isEmpty() -> Secret.Text("")
+            failing > 0 -> { failing--; Secret.Unreadable(busy = true) }
+            encoded.substringBefore(':') in dead -> Secret.Unreadable(busy = false)
+            else -> Secret.Text(encoded.substringAfter(':'))
+        }
+        override fun isOld(encoded: String) = encoded.startsWith("old:")
+        override fun pause() = Unit
+    }
+
+    private class Lock(override var isOpen: Boolean = true) : Sealer {
+        override fun isSealed(plain: String) = plain.startsWith("<")
+        override fun seal(plain: String) = if (isOpen) "<$plain" else null
+        override fun open(sealed: String) = if (isOpen) sealed.removePrefix("<") else null
+    }
+
+    private val box = Box()
+    private val lock = Lock()
+    private val texts = SavedTexts(box, lock)
+    private val saved = two.copy(apiKey = "old:k1", username = "alice", password = "old:p1")
+
+    @Test fun theLoginEachServerTakes() {
+        assertEquals("k1", saved.login(ServerKind.BAMBUDDY, texts = texts).apiKey)
+        assertEquals("p1", saved.login(ServerKind.SPOOLMAN, texts = texts).password)
+        assertEquals(SavedLogin(), saved.copy(username = null).login(ServerKind.SPOOLMAN, texts = texts))
+        assertEquals(SavedLogin(), two.login(ServerKind.BAMBUDDY, texts = texts))
+    }
+
+    @Test fun aLoginThatCantBeOpenedIsNotNoLogin() {
+        box.failing = 1
+        assertEquals(SavedLogin(lost = true, busy = true), saved.login(ServerKind.BAMBUDDY, texts = texts))
+        box.failing = 1
+        assertEquals("k1", saved.login(ServerKind.BAMBUDDY, wait = true, texts = texts).apiKey)
+        box.dead = setOf("old")
+        assertEquals(SavedLogin(lost = true), saved.login(ServerKind.SPOOLMAN, texts = texts))
+    }
+
+    @Test fun sealingIsAllOrNothingAndKeepsWhatCantBeOpened() {
+        assertEquals(saved.copy(apiKey = "new:<k1", password = "new:<p1"), saved.resealed(true, texts))
+        // With a newer key, also without the lock.
+        assertEquals(saved.copy(apiKey = "new:k1", password = "new:p1"), saved.resealed(false, texts))
+        box.failing = 1
+        assertThrows(StorageBusyException::class.java) { saved.resealed(true, texts) }
+        box.dead = setOf("old")
+        assertEquals(saved, saved.resealed(true, texts))
+        val sealed = two.copy(apiKey = "new:<k1")
+        assertEquals(sealed, sealed.resealed(true, texts))
+        lock.isOpen = false
+        assertEquals(SavedLogin(), sealed.login(ServerKind.BAMBUDDY, texts = texts))
+        assertThrows(LockedException::class.java) { sealed.resealed(false, texts) }
     }
 }

@@ -62,11 +62,14 @@ import androidx.compose.ui.unit.dp
 import com.vknxworks.printctrl.AppContainer
 import com.vknxworks.printctrl.R
 import com.vknxworks.printctrl.container
-import com.vknxworks.printctrl.data.auth.KeystoreCrypto
+import com.vknxworks.printctrl.data.auth.SavedSecrets
+import com.vknxworks.printctrl.data.auth.Secret
 import com.vknxworks.printctrl.data.bambuddy.BambuddyClient
 import com.vknxworks.printctrl.data.net.CleartextPolicy
 import com.vknxworks.printctrl.data.net.Tls
+import com.vknxworks.printctrl.data.net.UserMessageException
 import com.vknxworks.printctrl.data.net.origin
+import com.vknxworks.printctrl.data.servers.SavedLogin
 import com.vknxworks.printctrl.data.servers.ServerClients
 import com.vknxworks.printctrl.data.servers.ServerConfig
 import com.vknxworks.printctrl.data.servers.ServerConnection
@@ -128,15 +131,28 @@ fun ServerSetupScreen(kind: ServerKind, onDone: () -> Unit, onCancel: (() -> Uni
     val passwordSaved = existing?.password != null
     val canSubmit = address.isNotBlank() && !busy
 
+    /** A saved secret, for a field left empty. Throws when it can't be opened: saving would lose it, and nothing is sent without it. */
+    suspend fun saved(secret: String?): String? = withContext(Dispatchers.IO) {
+        when (val read = SavedSecrets.texts.read(secret, wait = true)) {
+            is Secret.Text -> read.value.ifEmpty { null }
+            Secret.Locked -> null
+            is Secret.Unreadable -> throw ServerClients.signInLost(kind, read.busy)
+        }
+    }
+
+    suspend fun encrypted(plain: String?): String? = plain?.let {
+        withContext(Dispatchers.IO) { runCatching { SavedSecrets.encrypt(it) } }.getOrElse { throw UserMessageException(R.string.setup_not_saved) }
+    }
+
     fun attempt() {
         busy = true
         error = null
         result = null
         scope.launch {
             try {
-                val key = apiKey.trim().ifEmpty { if (keySaved) existing?.apiKeyPlain() else null }
+                val key = apiKey.trim().ifEmpty { if (keySaved) saved(existing?.apiKey) else null }
                 val user = username.trim().ifEmpty { null }
-                val pass = password.ifEmpty { if (passwordSaved && user != null) existing?.passwordPlain() else null }
+                val pass = password.ifEmpty { if (passwordSaved && user != null) saved(existing?.password) else null }
                 val typed = listOf(address, second).map { it.trim() }.filter { it.isNotEmpty() }
                 val urls = typed.map { normalize(it) ?: throw IOException(context.getString(R.string.setup_bad_address, it)) }
                 // A plain HTTP address that wasn't in use before: only on your own network (home, VPN), never
@@ -175,9 +191,9 @@ fun ServerSetupScreen(kind: ServerKind, onDone: () -> Unit, onCancel: (() -> Uni
                     addresses = saved,
                     // Keep the address the user picked if it's still there; otherwise start on the first one.
                     active = existing?.activeAddress()?.let { saved.indexOf(it) }?.takeIf { it >= 0 } ?: 0,
-                    apiKey = key?.let { KeystoreCrypto.encryptSecret(it) },
+                    apiKey = encrypted(key),
                     username = user,
-                    password = if (user != null) pass?.let { KeystoreCrypto.encryptSecret(it) } else null,
+                    password = if (user != null) encrypted(pass) else null,
                     pins = pins.filterKeys { o -> urls.any { it.origin() == o } },
                 )
                 when {
@@ -452,7 +468,7 @@ private suspend fun test(
     password: String?,
     pin: String?,
 ): String {
-    val client = ServerClients.build(c.http, kind, url, apiKey, username, password, pin)
+    val client = ServerClients.build(c.http, kind, url, username, pin) { SavedLogin(apiKey, password) }
     val conn = ServerConnection(kind, url, client)
     return when (kind) {
         ServerKind.BAMBUDDY -> {

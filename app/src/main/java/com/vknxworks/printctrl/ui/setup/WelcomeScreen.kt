@@ -41,6 +41,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import com.vknxworks.printctrl.container
 import com.vknxworks.printctrl.R
 import com.vknxworks.printctrl.data.servers.ServerKind
 
@@ -77,6 +79,10 @@ fun WelcomeScreen() {
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            // An empty list because the saved one can't be read is not the same as no servers.
+            if (LocalContext.current.container.servers.damaged) {
+                Text(stringResource(R.string.servers_damaged), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            }
             Spacer(Modifier.height(8.dp))
             ServerCard(Icons.Outlined.Print, stringResource(R.string.bambuddy), stringResource(R.string.welcome_bambuddy)) {
                 editing = ServerKind.BAMBUDDY
