@@ -21,13 +21,13 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 enum class ServerKind { BAMBUDDY, SPOOLMAN }
 
-/** What a server is signed in to with, decrypted. Both are null while they're sealed and PrintCtrl is locked. */
+/** What a server is signed in to with, decrypted. */
 data class SavedLogin(
     val apiKey: String? = null,
     val password: String? = null,
     /** There is a saved one, but it can't be opened on this phone now: nothing may be sent without it. */
     val lost: Boolean = false,
-    /** That is only because the phone's secure storage didn't answer, so it may open soon. */
+    /** That is only because the phone's secure storage didn't answer, or PrintCtrl is locked, so it may open soon. */
     val busy: Boolean = false,
 ) {
     /** Never the secrets themselves, so they can't end up in a log, an error or a crash report. */
@@ -68,7 +68,8 @@ data class ServerConfig(
         val saved = if (kind == ServerKind.BAMBUDDY) apiKey else password.takeIf { !username.isNullOrBlank() }
         return when (val read = texts.read(saved, wait)) {
             is Secret.Text -> read.value.ifEmpty { null }.let { if (kind == ServerKind.BAMBUDDY) SavedLogin(apiKey = it) else SavedLogin(password = it) }
-            Secret.Locked -> SavedLogin()
+            // Nothing goes out without it, and it's asked again at the next request: it opens with the unlock.
+            Secret.Locked -> SavedLogin(lost = true, busy = true)
             is Secret.Unreadable -> SavedLogin(lost = true, busy = read.busy)
         }
     }

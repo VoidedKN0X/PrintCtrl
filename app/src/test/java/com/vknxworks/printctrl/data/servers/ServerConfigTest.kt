@@ -91,7 +91,7 @@ class ServerConfigTest {
         val sealed = two.copy(apiKey = "new:<k1")
         assertEquals(sealed, sealed.resealed(true, texts))
         lock.isOpen = false
-        assertEquals(SavedLogin(), sealed.login(ServerKind.BAMBUDDY, texts = texts))
+        assertEquals(SavedLogin(lost = true, busy = true), sealed.login(ServerKind.BAMBUDDY, texts = texts))
         assertThrows(LockedException::class.java) { sealed.resealed(false, texts) }
     }
 
