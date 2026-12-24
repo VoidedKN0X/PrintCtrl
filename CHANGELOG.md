@@ -4,6 +4,21 @@ What changed in each PrintCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.2 (2026-12-24)
+
+Checked before this release was published, on a Samsung Galaxy S9 with a made-up Bambuddy server. A build like the released one, updated from 1.20.1 with the app lock on: the PIN and the login were kept, also after a restart, and a wrong PIN was refused. A test build with made-up failures of the secure keys and a made-up fingerprint: with the PIN's key failing, nothing on the phone changed, and the PIN worked again once the key did; the fingerprint opened the lock and a new PIN was chosen; with the fingerprint failing too, the reset kept the server and the settings, the old PIN was refused and the new one opened the app after a restart; the API key was still there, because the lock doesn't seal it while the progress notification is on, as it is after installing; typing a new API key then worked. Not tried with PrintCtrl: a phone that really lost its key, a real fingerprint, the reset with a real screen lock, a real Bambuddy or Spoolman server, the login for Spoolman, an API key that can't be opened (sealed by the lock, or because the secure storage failed or only didn't answer), a damaged list of servers, changing a server's address, and the new pages in Dutch, German and French.
+
+### Fixed
+- **"Wrong PIN" for the right PIN after a phone update.** The PIN is checked with a key in the phone's secure hardware, and after a system update some phones can't use that key any more. PrintCtrl now asks the hardware itself. If the key is lost, the lock screen says so, your fingerprint opens it, and you choose a PIN again. Without a fingerprint, the phone's screen lock lets you reset the lock and keep your servers and settings. If the secure storage only didn't answer, it says that instead of counting a wrong try.
+- **A saved API key or password that can't be opened is never thrown away.** It stays exactly as it was saved until you type it again, and nothing is sent to the server without it. The same goes while PrintCtrl is locked and the lock seals it.
+- **A damaged list of servers no longer looks like an empty one.** PrintCtrl says that the list can't be read, and keeps a copy when you add a server.
+
+### Security
+- New keys for the PIN and your API key and password are no longer made in the separate security chip but in the phone's ordinary secure hardware, and a key that still works moves over by itself. This gives up some protection against someone who takes the phone apart, for keys that survive a phone update.
+- When you add or change an address of a server, a saved API key or password only goes to the servers it was saved for. For another one, PrintCtrl asks for it again.
+- What the notification checks remember (names of prints, for example) is never saved unencrypted any more.
+- The PIN's key is only replaced after the new copy was read back and opened, and nothing is deleted before that.
+
 ## v1.20.1 (2026-12-23)
 
 Checked on a test phone (Galaxy S9, Android 16) with test builds of this version, stand-in servers and made-up data: the update over 1.20.0 keeps the server and the PIN; a reset that was cut off right after confirming is finished at the next start, with the servers gone and the lock off; a normal reset; skipping a part with a tap on its name; opening items with a tap and a long press. With a spool list open and one change a second, the app used 1.5 to 1.9 seconds of processor time per 15 seconds in the background in 1.20.0 (3 runs), and 0 to 0.07 now; coming back connects again and the list is where it was. What happens when something can't be deleted is checked by automatic tests only.
