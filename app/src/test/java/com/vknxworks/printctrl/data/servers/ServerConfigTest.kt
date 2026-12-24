@@ -96,7 +96,7 @@ class ServerConfigTest {
     }
 
     private val home = saved.copy(addresses = listOf("https://print.example.org", "http://192.168.0.10:8000"))
-    private fun ServerConfig.keepFor(first: String) = keep(apiKey, first.toHttpUrl(), texts)
+    private fun ServerConfig.keepFor(vararg now: String) = keep(apiKey, now.map { it.toHttpUrl() }, texts)
 
     @Test fun anEmptyFieldKeepsTheSavedSecretOrStops() {
         assertEquals("k1", home.keepFor("https://print.example.org"))
@@ -116,6 +116,11 @@ class ServerConfigTest {
         assertEquals("k1", home.keepFor("https://192.168.0.10:8000"))
         for (other in listOf("https://other.example.org", "https://print.example.org:8443", "http://print.example.org", "http://192.168.0.11:8000")) {
             assertThrows(other, SecretNeededAgain::class.java) { home.keepFor(other) }
+            // Nor when only the second address is new.
+            val e = assertThrows(other, SecretNeededAgain::class.java) { home.keepFor("https://print.example.org", other) }
+            assertEquals(other.toHttpUrl().host, e.host)
         }
+        // The same servers in another order, or with another path.
+        assertEquals("k1", home.keepFor("http://192.168.0.10:8000/print", "https://print.example.org/bambuddy"))
     }
 }

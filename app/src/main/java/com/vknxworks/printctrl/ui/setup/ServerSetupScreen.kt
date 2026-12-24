@@ -133,13 +133,13 @@ fun ServerSetupScreen(kind: ServerKind, onDone: () -> Unit, onCancel: (() -> Uni
     val canSubmit = address.isNotBlank() && !busy
 
     /** A saved secret, for a field left empty; see [ServerConfig.keep]. When it throws, nothing was sent or saved. */
-    suspend fun saved(first: HttpUrl, secret: (ServerConfig) -> String?): String? = withContext(Dispatchers.IO) {
+    suspend fun saved(urls: List<HttpUrl>, secret: (ServerConfig) -> String?): String? = withContext(Dispatchers.IO) {
         // As it's saved now, not when this page opened: unlocking may have written it again since.
         val now = c.servers.setup.value?.get(kind) ?: return@withContext null
         try {
-            now.keep(secret(now), first)
+            now.keep(secret(now), urls)
         } catch (e: SecretNeededAgain) {
-            throw UserMessageException(R.string.setup_secret_again)
+            throw UserMessageException(R.string.setup_secret_again, e.host)
         } catch (e: SecretNotReadable) {
             throw ServerClients.signInLost(kind, e.busy)
         }
@@ -157,9 +157,9 @@ fun ServerSetupScreen(kind: ServerKind, onDone: () -> Unit, onCancel: (() -> Uni
             try {
                 val typed = listOf(address, second).map { it.trim() }.filter { it.isNotEmpty() }
                 val urls = typed.map { normalize(it) ?: throw IOException(context.getString(R.string.setup_bad_address, it)) }
-                val key = apiKey.trim().ifEmpty { if (keySaved) saved(urls.first()) { it.apiKey } else null }
+                val key = apiKey.trim().ifEmpty { if (keySaved) saved(urls) { it.apiKey } else null }
                 val user = username.trim().ifEmpty { null }
-                val pass = password.ifEmpty { if (passwordSaved && user != null) saved(urls.first()) { it.password } else null }
+                val pass = password.ifEmpty { if (passwordSaved && user != null) saved(urls) { it.password } else null }
                 // A plain HTTP address that wasn't in use before: only on your own network (home, VPN), never
                 // across the internet. Addresses of servers saved earlier keep working.
                 for (u in urls) if (!u.isHttps && !CleartextPolicy.isAllowed(u)) {

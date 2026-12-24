@@ -71,7 +71,7 @@
     <string name="error_login_lost">This phone can\'t open the saved API key or password for %1$s any more. Nothing was sent to the server. Enter it again: You page, under Servers.</string>
     <string name="error_login_busy">The phone\'s secure storage didn\'t answer, so the API key or password for %1$s couldn\'t be read. Try again in a moment.</string>
     <string name="setup_not_saved">The server answers, but the phone\'s secure storage couldn\'t save the sign-in. Nothing was changed. Try again, or restart the phone first.</string>
-    <string name="setup_secret_again">This address is for another server than the saved API key or password. Enter it again for this server.</string>
+    <string name="setup_secret_again">The saved API key or password was not for %1$s, so it wasn\'t sent there. If the address is right, enter it again.</string>
     <string name="servers_damaged">The list of servers saved on this phone can\'t be read: it is damaged, or was written by a newer version of PrintCtrl. It stays saved when you add servers here. If you installed an older version, update PrintCtrl first.</string>
     <plurals name="setup_ok_bambuddy">
         <item quantity="one">Connected to Bambuddy %1$s with %2$d printer.</item>

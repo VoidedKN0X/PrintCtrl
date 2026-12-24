@@ -74,7 +74,7 @@
     <string name="error_login_lost">Dieses Telefon kann den gespeicherten API-Schlüssel oder das Passwort für %1$s nicht mehr öffnen. Es wurde nichts an den Server gesendet. Gib es erneut ein: Du-Seite, unter Server.</string>
     <string name="error_login_busy">Der sichere Speicher des Telefons hat nicht geantwortet, deshalb konnte der API-Schlüssel oder das Passwort für %1$s nicht gelesen werden. Versuche es gleich noch einmal.</string>
     <string name="setup_not_saved">Der Server antwortet, aber der sichere Speicher des Telefons konnte die Anmeldung nicht speichern. Es wurde nichts geändert. Versuche es erneut oder starte zuerst das Telefon neu.</string>
-    <string name="setup_secret_again">Diese Adresse gehört zu einem anderen Server als der gespeicherte API-Schlüssel oder das Passwort. Gib es für diesen Server erneut ein.</string>
+    <string name="setup_secret_again">Der gespeicherte API-Schlüssel oder das Passwort war nicht für %1$s und wurde deshalb nicht dorthin gesendet. Wenn die Adresse stimmt, gib es erneut ein.</string>
     <string name="servers_damaged">Die auf diesem Telefon gespeicherte Serverliste kann nicht gelesen werden: Sie ist beschädigt oder stammt von einer neueren Version von PrintCtrl. Sie bleibt gespeichert, wenn du hier Server hinzufügst. Falls du eine ältere Version installiert hast, aktualisiere zuerst PrintCtrl.</string>
     <plurals name="setup_ok_bambuddy">
         <item quantity="one">Mit Bambuddy %1$s und %2$d Drucker verbunden.</item>

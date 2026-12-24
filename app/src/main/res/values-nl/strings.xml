@@ -52,7 +52,7 @@
     <string name="error_login_lost">Deze telefoon kan de bewaarde API-sleutel of het wachtwoord voor %1$s niet meer openen. Er is niets naar de server gestuurd. Voer het opnieuw in: Jij-pagina, onder Servers.</string>
     <string name="error_login_busy">De beveiligde opslag van de telefoon antwoordde niet, dus de API-sleutel of het wachtwoord voor %1$s kon niet worden gelezen. Probeer het zo meteen opnieuw.</string>
     <string name="setup_not_saved">De server antwoordt, maar de beveiligde opslag van de telefoon kon de aanmelding niet bewaren. Er is niets veranderd. Probeer het opnieuw, of herstart eerst de telefoon.</string>
-    <string name="setup_secret_again">Dit adres is van een andere server dan de bewaarde API-sleutel of het wachtwoord. Voer het opnieuw in voor deze server.</string>
+    <string name="setup_secret_again">De bewaarde API-sleutel of het wachtwoord was niet voor %1$s en is er dus niet naartoe gestuurd. Klopt het adres, voer het dan opnieuw in.</string>
     <string name="servers_damaged">De lijst met servers op deze telefoon kan niet worden gelezen: hij is beschadigd of geschreven door een nieuwere versie van PrintCtrl. Hij blijft bewaard als je hier servers toevoegt. Heb je een oudere versie geïnstalleerd, werk PrintCtrl dan eerst bij.</string>
     <string name="setup_ok_spoolman">Verbonden met Spoolman %1$s.</string>
     <string name="http_title">Een onversleutelde verbinding gebruiken?</string>

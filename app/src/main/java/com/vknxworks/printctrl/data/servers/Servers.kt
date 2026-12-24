@@ -74,13 +74,13 @@ data class ServerConfig(
     }
 
     /**
-     * The saved [secret] in plain text, for a field left empty while changing this server, whose first address is now
-     * [first]. Null only when none was saved. One that can't be read throws, so that nothing is saved over it, and so does
-     * one that would go to another server than it was saved for. Off the main thread.
+     * The saved [secret] in plain text, for a field left empty while changing this server, whose addresses are now
+     * [now]. Null only when none was saved. One that can't be read throws, so that nothing is saved over it, and so does
+     * one that would go to a server it was not saved for: a wrong or mistyped address must not get it. Off the main thread.
      */
-    fun keep(secret: String?, first: HttpUrl, texts: SavedTexts = SavedSecrets.texts): String? {
+    fun keep(secret: String?, now: List<HttpUrl>, texts: SavedTexts = SavedSecrets.texts): String? {
         if (secret == null) return null
-        if (addresses.none { sameServer(it, first) }) throw SecretNeededAgain()
+        now.firstOrNull { url -> addresses.none { sameServer(it, url) } }?.let { throw SecretNeededAgain(it.host) }
         return when (val read = texts.read(secret, wait = true)) {
             is Secret.Text -> read.value.ifEmpty { null }
             Secret.Locked -> throw SecretNotReadable(busy = true)
@@ -99,7 +99,7 @@ data class ServerConfig(
         copy(apiKey = texts.again(apiKey, seal), password = texts.again(password, seal))
 }
 
-class SecretNeededAgain : IOException()
+class SecretNeededAgain(val host: String) : IOException()
 class SecretNotReadable(val busy: Boolean) : IOException()
 
 /** The same host and port, and not from HTTPS to plain HTTP. */
