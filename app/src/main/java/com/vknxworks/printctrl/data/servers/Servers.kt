@@ -1,12 +1,14 @@
 package com.vknxworks.printctrl.data.servers
 
 import android.content.Context
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.vknxworks.printctrl.data.auth.SavedSecrets
 import com.vknxworks.printctrl.data.auth.SavedTexts
 import com.vknxworks.printctrl.data.auth.Secret
 import com.vknxworks.printctrl.data.net.CleartextPolicy
+import com.vknxworks.printctrl.data.settings.savePrefs
 import com.vknxworks.printctrl.data.settings.appDataStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -127,8 +129,25 @@ data class ServerSetup(
 
 private val StoreJson = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
+internal val SERVERS = stringPreferencesKey("servers")
+
+private fun decode(saved: String?): ServerSetup? =
+    saved?.let { runCatching { StoreJson.decodeFromString(ServerSetup.serializer(), it) }.getOrNull() }
+
+/** Saves [config] as the [kind] server. A list that can't be read stays, under a name of its own. */
+internal fun MutablePreferences.putServer(kind: ServerKind, config: ServerConfig?, now: Long) {
+    val read = decode(this[SERVERS])
+    if (read == null) this[SERVERS]?.let { this[stringPreferencesKey("servers_unreadable_$now")] = it }
+    val current = read ?: ServerSetup()
+    val next = when (kind) {
+        ServerKind.BAMBUDDY -> current.copy(bambuddy = config)
+        ServerKind.SPOOLMAN -> current.copy(spoolman = config)
+    }
+    this[SERVERS] = StoreJson.encodeToString(ServerSetup.serializer(), next)
+}
+
 class ServerStore(private val context: Context, scope: CoroutineScope) {
-    private val key = stringPreferencesKey("servers")
+    private val key = SERVERS
 
     /** Null until loaded from disk. */
     val setup: StateFlow<ServerSetup?> = context.appDataStore.data
@@ -147,21 +166,8 @@ class ServerStore(private val context: Context, scope: CoroutineScope) {
     var damaged: Boolean = false
         private set
 
-    private fun decode(saved: String?): ServerSetup? =
-        saved?.let { runCatching { StoreJson.decodeFromString(ServerSetup.serializer(), it) }.getOrNull() }
-
     suspend fun save(kind: ServerKind, config: ServerConfig?) {
-        context.appDataStore.edit { prefs ->
-            val read = decode(prefs[key])
-            // The first new list after one that couldn't be read: the old text stays, under another name.
-            if (read == null) prefs[key]?.let { prefs[stringPreferencesKey("servers_unreadable_" + System.currentTimeMillis())] = it }
-            val current = read ?: ServerSetup()
-            val next = when (kind) {
-                ServerKind.BAMBUDDY -> current.copy(bambuddy = config)
-                ServerKind.SPOOLMAN -> current.copy(spoolman = config)
-            }
-            prefs[key] = StoreJson.encodeToString(ServerSetup.serializer(), next)
-        }
+        context.savePrefs { it.putServer(kind, config, System.currentTimeMillis()) }
     }
 
     /** Whether any saved secret is sealed with the app lock, so it can't be read while locked. */

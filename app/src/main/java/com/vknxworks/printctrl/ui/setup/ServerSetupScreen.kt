@@ -288,8 +288,14 @@ fun ServerSetupScreen(kind: ServerKind, onDone: () -> Unit, onCancel: (() -> Uni
         ) {
             partial = null
             scope.launch {
-                c.servers.save(kind, config)
-                onDone()
+                try {
+                    c.servers.save(kind, config)
+                    onDone()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    error = message(context, e)
+                }
             }
         }
     }
@@ -303,11 +309,17 @@ fun ServerSetupScreen(kind: ServerKind, onDone: () -> Unit, onCancel: (() -> Uni
         ) {
             confirmRemove = false
             scope.launch {
-                c.servers.save(kind, null)
-                // Pictures, printer and job names kept from this server go with it. Runs
-                // in the app's scope: removing Bambuddy closes this screen straight away.
-                c.appScope.launch { c.forgetServerData(kind) }
-                onDone()
+                try {
+                    c.servers.save(kind, null)
+                    // Pictures, printer and job names kept from this server go with it. Runs
+                    // in the app's scope: removing Bambuddy closes this screen straight away.
+                    c.appScope.launch { c.forgetServerData(kind) }
+                    onDone()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    error = message(context, e)
+                }
             }
         }
     }

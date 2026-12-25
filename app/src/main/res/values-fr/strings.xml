@@ -1135,4 +1135,8 @@
     <string name="widget_paused">En pause</string>
     <string name="hide_widgets">Masquer dans les widgets</string>
     <string name="hide_widgets_subtitle">Le widget de l’écran d’accueil affiche « Verrouillé » au lieu de l’imprimante, du fichier et de la progression</string>
+    <string name="err_not_saved">Le téléphone n\'a pas pu enregistrer ceci. Vérifiez si son stockage est plein.</string>
+    <string name="result_photo_unsent">Bambuddy n\'a pas confirmé ces photos. Elles ne sont que sur ce téléphone, dans PrintCtrl. Regardez si une photo est déjà ci-dessus avant de la renvoyer.</string>
+    <string name="result_photo_send">Renvoyer</string>
+    <string name="result_photo_unsent_delete">Cette photo n\'est que sur ce téléphone, dans PrintCtrl. Elle ne pourra pas être récupérée.</string>
 </resources>

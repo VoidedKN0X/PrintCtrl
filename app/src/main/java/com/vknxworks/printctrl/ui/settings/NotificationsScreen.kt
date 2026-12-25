@@ -74,7 +74,7 @@ fun NotificationsScreen() {
     val scope = rememberCoroutineScope()
     val s by c.settings.settings.collectAsStateWithLifecycle()
     val push by UnifiedPush.state.collectAsStateWithLifecycle()
-    fun update(t: (AppSettings) -> AppSettings) { scope.launch { c.settings.update(t) } }
+    fun update(t: (AppSettings) -> AppSettings) { c.change { c.settings.update(t) } }
     // Re-read on return from Android's settings screens.
     var resumes by remember { mutableIntStateOf(0) }
     val owner = LocalLifecycleOwner.current

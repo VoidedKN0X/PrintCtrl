@@ -136,7 +136,7 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
     suspend fun current(): AppSettings = context.appDataStore.data.first().toSettings()
 
     suspend fun update(transform: (AppSettings) -> AppSettings) {
-        context.appDataStore.edit { p ->
+        context.savePrefs { p ->
             val s = transform(p.toSettings())
             write(p, s)
         }

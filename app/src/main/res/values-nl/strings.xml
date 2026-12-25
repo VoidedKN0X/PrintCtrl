@@ -1044,4 +1044,8 @@
     <string name="widget_paused">Gepauzeerd</string>
     <string name="hide_widgets">Verbergen in widgets</string>
     <string name="hide_widgets_subtitle">De widget op het startscherm toont “Vergrendeld” in plaats van printer, bestand en voortgang</string>
+    <string name="err_not_saved">De telefoon kon dit niet opslaan. Kijk of de opslag vol is.</string>
+    <string name="result_photo_unsent">Bambuddy heeft deze foto\'s niet bevestigd. Ze staan alleen op deze telefoon, in PrintCtrl. Kijk of een foto hierboven al staat voor je hem opnieuw verstuurt.</string>
+    <string name="result_photo_send">Opnieuw versturen</string>
+    <string name="result_photo_unsent_delete">Deze foto staat alleen op deze telefoon, in PrintCtrl. Je kunt hem niet terughalen.</string>
 </resources>

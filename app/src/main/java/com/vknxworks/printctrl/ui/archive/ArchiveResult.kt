@@ -53,6 +53,7 @@ import androidx.core.content.FileProvider
 import com.vknxworks.printctrl.R
 import com.vknxworks.printctrl.data.bambuddy.Archive
 import com.vknxworks.printctrl.data.bambuddy.BambuddyClient
+import com.vknxworks.printctrl.data.bambuddy.UnsentPhotos
 import com.vknxworks.printctrl.data.bambuddy.archivePhotoUrl
 import com.vknxworks.printctrl.data.bambuddy.deleteArchivePhoto
 import com.vknxworks.printctrl.data.bambuddy.setArchiveLink
@@ -119,6 +120,8 @@ fun ResultGroup(api: BambuddyClient, a: Archive, onChanged: () -> Unit) {
     var adding by remember { mutableStateOf(false) }
     var viewing by remember { mutableStateOf<String?>(null) }
     var deleting by remember { mutableStateOf<String?>(null) }
+    var unsent by remember(a.id) { mutableStateOf(UnsentPhotos.of(context, a.id)) }
+    var dropping by remember { mutableStateOf<File?>(null) }
     var cameraFile by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun run(permission: Int, block: suspend () -> Unit) {
@@ -144,19 +147,42 @@ fun ResultGroup(api: BambuddyClient, a: Archive, onChanged: () -> Unit) {
         if (saved.userVerdict != value) Toast.makeText(context, R.string.result_not_supported, Toast.LENGTH_LONG).show()
     }
 
-    fun upload(uri: Uri, deleteAfter: File? = null) = run(R.string.perm_manage_archives) {
+    suspend fun send(file: File) {
+        api.uploadArchivePhoto(a.id, file.name, file.asRequestBody("image/jpeg".toMediaType()))
+    }
+
+    fun upload(uri: Uri) = run(R.string.perm_manage_archives) {
         var file: File? = null
         try {
             file = withContext(Dispatchers.IO) { prepareJpeg(context, uri) }
-            api.uploadArchivePhoto(a.id, file.name, file.asRequestBody("image/jpeg".toMediaType()))
+            send(file)
         } finally {
-            // Also when the page is left mid-upload (the coroutine is cancelled) or the picture can't be
-            // read: neither the prepared copy nor the camera's original (with its location) may stay behind.
+            // Also when the page is left mid-upload (the coroutine is cancelled). The picture itself is still in the gallery.
             val prepared = file
-            withContext(NonCancellable + Dispatchers.IO) {
-                prepared?.delete()
-                deleteAfter?.delete()
+            withContext(NonCancellable + Dispatchers.IO) { prepared?.delete() }
+        }
+    }
+
+    /** A kept photo goes once Bambuddy has it, and stays when the upload fails or the page is left meanwhile. */
+    fun sendKept(file: File) = run(R.string.perm_manage_archives) {
+        try {
+            send(file)
+            withContext(NonCancellable + Dispatchers.IO) { file.delete() }
+        } finally {
+            unsent = UnsentPhotos.of(context, a.id)
+        }
+    }
+
+    /** [taken] is the camera's own file, with where it was taken: only the copy without that is kept. */
+    fun uploadTaken(taken: File) = run(R.string.perm_manage_archives) {
+        try {
+            val file = withContext(NonCancellable + Dispatchers.IO) {
+                UnsentPhotos.keep(context, a.id, prepareJpeg(context, Uri.fromFile(taken))).also { taken.delete() }
             }
+            send(file)
+            withContext(NonCancellable + Dispatchers.IO) { file.delete() }
+        } finally {
+            unsent = UnsentPhotos.of(context, a.id)
         }
     }
 
@@ -165,7 +191,7 @@ fun ResultGroup(api: BambuddyClient, a: Archive, onChanged: () -> Unit) {
         val file = cameraFile?.let(::File)
         cameraFile = null
         if (file != null) {
-            if (ok && file.length() > 0) upload(Uri.fromFile(file), deleteAfter = file) else file.delete()
+            if (ok && file.length() > 0) uploadTaken(file) else file.delete()
         }
     }
     fun launchCamera() {
@@ -219,6 +245,18 @@ fun ResultGroup(api: BambuddyClient, a: Archive, onChanged: () -> Unit) {
                 }
                 TextButton(onClick = { adding = true }, enabled = !busy) { Text(stringResource(R.string.result_photo_add)) }
             }
+            if (unsent.isNotEmpty()) {
+                Text(stringResource(R.string.result_photo_unsent), style = MaterialTheme.typography.bodySmall)
+                unsent.forEach { file ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Thumb(Uri.fromFile(file).toString(), Modifier.size(88.dp))
+                        TextButton(onClick = { sendKept(file) }, enabled = !busy) { Text(stringResource(R.string.result_photo_send)) }
+                        TextButton(onClick = { dropping = file }, enabled = !busy) {
+                            Text(stringResource(R.string.result_photo_delete), color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -263,6 +301,19 @@ fun ResultGroup(api: BambuddyClient, a: Archive, onChanged: () -> Unit) {
                 TextButton(onClick = { viewing = null; deleting = name }) { Text(stringResource(R.string.result_photo_delete), color = MaterialTheme.colorScheme.error) }
             },
         )
+    }
+
+    dropping?.let { file ->
+        ConfirmDialog(
+            stringResource(R.string.result_photo_delete_title),
+            stringResource(R.string.result_photo_unsent_delete),
+            stringResource(R.string.result_photo_delete),
+            onDismiss = { dropping = null },
+        ) {
+            dropping = null
+            file.delete()
+            unsent = UnsentPhotos.of(context, a.id)
+        }
     }
 
     deleting?.let { name ->

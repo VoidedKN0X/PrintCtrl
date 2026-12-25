@@ -31,6 +31,9 @@ import com.vknxworks.printctrl.notify.PollWorker
 import com.vknxworks.printctrl.notify.PrintMonitorService
 import com.vknxworks.printctrl.notify.UnifiedPush
 import kotlinx.coroutines.CancellationException
+import android.widget.Toast
+import com.vknxworks.printctrl.ui.components.friendlyMessage
+import com.vknxworks.printctrl.data.bambuddy.UnsentPhotos
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -144,6 +147,7 @@ class AppContainer(val context: Context) {
                 context.getSharedPreferences(com.vknxworks.printctrl.notify.DryingWatch.PREFS, Context.MODE_PRIVATE).edit().clear().apply()
                 context.cacheDir.listFiles()?.filter { it.name.startsWith("timelapse-") }?.forEach { it.delete() }
                 clearPhotoCache(0L)
+                UnsentPhotos.clear(context)
                 runCatching {
                     val nm = context.getSystemService(android.app.NotificationManager::class.java)
                     if (nm != null) {
@@ -181,6 +185,19 @@ class AppContainer(val context: Context) {
         if (!vault.enabled || vault.isOpen) return false
         val setup = withTimeoutOrNull(10_000) { servers.setup.filterNotNull().first() } ?: return false
         return listOfNotNull(setup.bambuddy, setup.spoolman).any { it.anySealed }
+    }
+
+    /** Runs [change] to its end, also when its screen is left; a change that can't be saved is said. */
+    fun change(change: suspend () -> Unit) {
+        appScope.launch {
+            try {
+                change()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) { Toast.makeText(context, e.friendlyMessage(context), Toast.LENGTH_LONG).show() }
+            }
+        }
     }
 
     /** Turns the app lock on with [pin]. */

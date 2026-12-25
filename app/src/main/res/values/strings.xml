@@ -827,4 +827,8 @@
     <string name="widget_paused">Paused</string>
     <string name="hide_widgets">Hide in widgets</string>
     <string name="hide_widgets_subtitle">The home-screen widget says “Locked” instead of the printer, file and progress</string>
+    <string name="err_not_saved">The phone couldn\'t save this. Check whether its storage is full.</string>
+    <string name="result_photo_unsent">Bambuddy hasn\'t confirmed these photos. They are only on this phone, in PrintCtrl. Look whether a photo is already above before you send it again.</string>
+    <string name="result_photo_send">Send again</string>
+    <string name="result_photo_unsent_delete">This photo is only on this phone, in PrintCtrl. It can\'t be brought back.</string>
 </resources>

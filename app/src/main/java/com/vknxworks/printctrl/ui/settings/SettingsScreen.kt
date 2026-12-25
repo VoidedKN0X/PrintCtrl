@@ -56,7 +56,7 @@ fun SettingsScreen() {
     val scope = rememberCoroutineScope()
     val s by c.settings.settings.collectAsStateWithLifecycle()
     val nav = LocalNavigator.current
-    fun update(t: (AppSettings) -> AppSettings) { scope.launch { c.settings.update(t) } }
+    fun update(t: (AppSettings) -> AppSettings) { c.change { c.settings.update(t) } }
     val fpsOptions = listOf(1, 2, 5, 10).map { it to pluralStringResource(R.plurals.camera_fps, it, it) }
 
     Scaffold(
@@ -180,27 +180,27 @@ private fun PrivacyAndSecurityGroup(s: AppSettings) {
                 LockTimeout.entries.map { it to stringResource(it.label) },
                 s.lockTimeout,
                 Icons.Outlined.Timer,
-            ) { t -> c.appScope.launch { c.settings.update { it.copy(lockTimeout = t) } } }
+            ) { t -> c.change { c.settings.update { it.copy(lockTimeout = t) } } }
         }
         GroupSwitch(
             stringResource(R.string.hide_screenshots),
             stringResource(R.string.hide_screenshots_subtitle),
             checked = s.hideScreenshots,
             icon = Icons.Outlined.VisibilityOff,
-        ) { on -> c.appScope.launch { c.settings.update { it.copy(hideScreenshots = on) } } }
+        ) { on -> c.change { c.settings.update { it.copy(hideScreenshots = on) } } }
         GroupSwitch(
             stringResource(R.string.hide_recents),
             stringResource(R.string.hide_recents_subtitle),
             checked = s.hideRecents,
             icon = Icons.Outlined.Layers,
-        ) { on -> c.appScope.launch { c.settings.update { it.copy(hideRecents = on) } } }
+        ) { on -> c.change { c.settings.update { it.copy(hideRecents = on) } } }
         GroupSwitch(
             stringResource(R.string.hide_widgets),
             stringResource(R.string.hide_widgets_subtitle),
             checked = s.hideInWidgets,
             icon = Icons.Outlined.Widgets,
         ) { on ->
-            c.appScope.launch {
+            c.change {
                 c.settings.update { it.copy(hideInWidgets = on) }
                 // At once, not at the next reading from a printer.
                 runCatching { com.vknxworks.printctrl.widget.ProgressWidget.update(c.context, c.printers.state.value.printers, on) }

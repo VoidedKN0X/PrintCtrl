@@ -1135,4 +1135,8 @@
     <string name="widget_paused">Pausiert</string>
     <string name="hide_widgets">In Widgets ausblenden</string>
     <string name="hide_widgets_subtitle">Das Widget auf dem Startbildschirm zeigt „Gesperrt“ statt Drucker, Datei und Fortschritt</string>
+    <string name="err_not_saved">Das Handy konnte dies nicht speichern. Prüfe, ob der Speicher voll ist.</string>
+    <string name="result_photo_unsent">Bambuddy hat diese Fotos nicht bestätigt. Sie sind nur auf diesem Handy, in PrintCtrl. Sieh nach, ob ein Foto oben schon steht, bevor du es erneut sendest.</string>
+    <string name="result_photo_send">Erneut senden</string>
+    <string name="result_photo_unsent_delete">Dieses Foto ist nur auf diesem Handy, in PrintCtrl. Es lässt sich nicht zurückholen.</string>
 </resources>
