@@ -1,15 +1,13 @@
 package com.vknxworks.printctrl.data.servers
 
-import android.content.Context
 import androidx.datastore.preferences.core.MutablePreferences
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.vknxworks.printctrl.data.auth.SavedSecrets
 import com.vknxworks.printctrl.data.auth.SavedTexts
 import com.vknxworks.printctrl.data.auth.Secret
 import com.vknxworks.printctrl.data.net.CleartextPolicy
-import com.vknxworks.printctrl.data.settings.savePrefs
-import com.vknxworks.printctrl.data.settings.appDataStore
+import com.vknxworks.printctrl.data.settings.SafePrefs
+import com.vknxworks.printctrl.data.settings.save
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -146,11 +144,11 @@ internal fun MutablePreferences.putServer(kind: ServerKind, config: ServerConfig
     this[SERVERS] = StoreJson.encodeToString(ServerSetup.serializer(), next)
 }
 
-class ServerStore(private val context: Context, scope: CoroutineScope) {
+class ServerStore(private val safe: SafePrefs, scope: CoroutineScope) {
     private val key = SERVERS
 
-    /** Null until loaded from disk. */
-    val setup: StateFlow<ServerSetup?> = context.appDataStore.data
+    /** Null until loaded from disk, also while that isn't possible. */
+    val setup: StateFlow<ServerSetup?> = safe.data
         .map { prefs ->
             val read = decode(prefs[key])
             damaged = prefs[key] != null && read == null
@@ -167,7 +165,7 @@ class ServerStore(private val context: Context, scope: CoroutineScope) {
         private set
 
     suspend fun save(kind: ServerKind, config: ServerConfig?) {
-        context.savePrefs { it.putServer(kind, config, System.currentTimeMillis()) }
+        safe.save { it.putServer(kind, config, System.currentTimeMillis()) }
     }
 
     /** Whether any saved secret is sealed with the app lock, so it can't be read while locked. */
@@ -178,7 +176,7 @@ class ServerStore(private val context: Context, scope: CoroutineScope) {
      * written the other way now. One that can't be opened any more stays as it is.
      */
     suspend fun applySealing(seal: Boolean) {
-        context.appDataStore.edit { prefs ->
+        safe.edit { prefs ->
             val current = decode(prefs[key]) ?: return@edit
             val next = ServerSetup(bambuddy = current.bambuddy?.resealed(seal), spoolman = current.spoolman?.resealed(seal))
             if (next != current) prefs[key] = StoreJson.encodeToString(ServerSetup.serializer(), next)
@@ -187,7 +185,7 @@ class ServerStore(private val context: Context, scope: CoroutineScope) {
 
     /** Makes saved address [index] the one used for [kind], until the user picks another one. */
     suspend fun setActive(kind: ServerKind, index: Int) {
-        context.appDataStore.edit { prefs ->
+        safe.edit { prefs ->
             val current = decode(prefs[key]) ?: return@edit
             val cfg = current[kind] ?: return@edit
             if (index !in cfg.addresses.indices || cfg.active == index) return@edit

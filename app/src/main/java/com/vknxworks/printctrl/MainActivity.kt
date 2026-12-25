@@ -14,6 +14,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import com.vknxworks.printctrl.ui.components.ScreenPrivacy
+import com.vknxworks.printctrl.ui.components.SettingsNotice
 import com.vknxworks.printctrl.ui.lock.AppLockGate
 import com.vknxworks.printctrl.ui.lock.lockCovering
 import androidx.compose.runtime.getValue
@@ -68,7 +69,12 @@ class MainActivity : ComponentActivity() {
             }
             PrintCtrlTheme(settings.theme, settings.dynamicColor, dark = dark) {
                 // Nothing of the app is shown (or kept on screen) while the app lock is locked.
-                AppLockGate { AppRoot() }
+                AppLockGate {
+                    AppRoot()
+                    // Without the servers there is nothing to go on with: this stays until they can be read, or you start over.
+                    val unreadable by c.settings.safe.unreadable.collectAsStateWithLifecycle()
+                    if (unreadable) SettingsNotice({}, c.settings.safe::tryAgain) { c.settings.safe.startOver() }
+                }
             }
         }
     }

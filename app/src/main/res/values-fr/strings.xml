@@ -1140,4 +1140,13 @@
     <string name="result_photo_send">Renvoyer</string>
     <string name="result_photo_unsent_delete">Cette photo n\'est que sur ce téléphone, dans PrintCtrl. Elle ne pourra pas être récupérée.</string>
     <string name="err_page_answered">Une page web a répondu à la place de votre serveur : cela n\'a probablement pas été fait.</string>
+    <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
+    <string name="settings_unreadable_body">Le fichier de vos réglages est endommagé ou vide. Rien n\'a été modifié. Tant qu\'il ne peut pas être lu, les réglages par défaut s\'appliquent, avec tout ce qui masque ou protège activé, et les changements de réglages ne sont pas enregistrés. Vos serveurs et leur connexion sont aussi dans ce fichier : PrintCtrl ne peut donc pas se connecter d\'ici là.</string>
+    <string name="settings_unreadable_try_again">Réessayer</string>
+    <string name="settings_unreadable_start_over">Recommencer</string>
+    <string name="settings_unreadable_still">Les réglages ne peuvent toujours pas être lus.</string>
+    <string name="settings_unreadable_sure">Recommencer avec les réglages par défaut ?</string>
+    <string name="settings_unreadable_sure_body">Vous devrez refaire vos propres réglages. Les options comme « Masquer dans les captures d\'écran » seront désactivées. Le fichier endommagé est conservé. Vous devrez aussi ajouter de nouveau vos serveurs.</string>
+    <string name="settings_unreadable_back">Retour</string>
+    <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
 </resources>

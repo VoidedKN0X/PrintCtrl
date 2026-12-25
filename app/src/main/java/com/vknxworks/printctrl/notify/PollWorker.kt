@@ -31,6 +31,8 @@ class PollWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         val c = applicationContext.container
         // The stored settings: a background check often starts PrintCtrl, before the settings have been read.
         val settings = c.settings.current()
+        // Neither the servers nor what to tell about can be read: PrintCtrl says so when it is opened.
+        if (c.settings.safe.unreadable.value) return Result.success()
         val setup = withTimeoutOrNull(10_000) { c.servers.setup.filterNotNull().first() }
         // Sealed with the app lock and PrintCtrl is locked: nothing can sign in until it's unlocked.
         if (c.backgroundBlocked()) return Result.success()

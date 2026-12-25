@@ -27,6 +27,7 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Coroutin
     override suspend fun doWork(): Result {
         val c = applicationContext.container
         val settings = c.settings.current()
+        if (c.settings.safe.unreadable.value) return Result.success()
         // Sealed with the app lock and PrintCtrl is locked: nothing can sign in until it's unlocked.
         if (c.backgroundBlocked()) return Result.success()
         val api = withTimeoutOrNull(20_000) { c.bambuddy.filterNotNull().first() } ?: return Result.success()

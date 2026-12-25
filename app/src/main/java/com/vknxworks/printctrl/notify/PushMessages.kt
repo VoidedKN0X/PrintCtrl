@@ -19,7 +19,8 @@ object PushMessages {
         val c = context.container
         // The stored settings: a push often starts PrintCtrl, before the settings have been read.
         val settings = c.settings.current()
-        if (settings.notifyMode != NotifyMode.PUSH) return
+        // While the settings can't be read, a message that arrives is shown: it only comes when that was set up.
+        if (settings.notifyMode != NotifyMode.PUSH && !c.settings.safe.unreadable.value) return
         val push = parse(bytes)
         val eventName = push.event
         val title = push.title

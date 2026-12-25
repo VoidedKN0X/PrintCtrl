@@ -1049,4 +1049,13 @@
     <string name="result_photo_send">Opnieuw versturen</string>
     <string name="result_photo_unsent_delete">Deze foto staat alleen op deze telefoon, in PrintCtrl. Je kunt hem niet terughalen.</string>
     <string name="err_page_answered">Er antwoordde een webpagina in plaats van je server, dus dit is waarschijnlijk niet gebeurd.</string>
+    <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
+    <string name="settings_unreadable_body">Het bestand met je instellingen is beschadigd of leeg. Er is niets gewijzigd. Zolang het niet gelezen kan worden, gelden de standaardinstellingen, met alles wat iets verbergt of beschermt ingeschakeld, en worden wijzigingen van instellingen niet bewaard. Je servers en hun aanmelding staan ook in dit bestand, dus tot dan kan PrintCtrl geen verbinding maken.</string>
+    <string name="settings_unreadable_try_again">Opnieuw proberen</string>
+    <string name="settings_unreadable_start_over">Opnieuw beginnen</string>
+    <string name="settings_unreadable_still">De instellingen kunnen nog steeds niet gelezen worden.</string>
+    <string name="settings_unreadable_sure">Opnieuw beginnen met de standaardinstellingen?</string>
+    <string name="settings_unreadable_sure_body">Je moet je eigen instellingen opnieuw maken. Opties zoals \"Verbergen in screenshots\" staan dan uit. Het beschadigde bestand wordt bewaard. Je moet ook je servers opnieuw toevoegen.</string>
+    <string name="settings_unreadable_back">Terug</string>
+    <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
 </resources>

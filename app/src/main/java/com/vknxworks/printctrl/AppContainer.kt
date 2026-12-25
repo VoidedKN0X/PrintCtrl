@@ -87,7 +87,7 @@ class AppContainer(val context: Context) {
     val vault = LockVault(context, "printctrl").also { SavedSecrets.vault = it }
 
     val settings = SettingsRepository(context, appScope)
-    val servers = ServerStore(context, appScope)
+    val servers = ServerStore(settings.safe, appScope)
     val connections = Connections(http, servers, appScope)
 
     val bambuddy: StateFlow<BambuddyClient?> = connections.bambuddy

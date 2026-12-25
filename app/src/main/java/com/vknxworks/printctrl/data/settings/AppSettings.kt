@@ -5,16 +5,13 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.vknxworks.printctrl.R
-import java.io.IOException
-import kotlinx.coroutines.flow.retryWhen
+import java.io.File
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
@@ -23,7 +20,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "printctrl")
+/** Only for [SettingsRepository.safe]: nothing else reads or writes it. */
+private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "printctrl")
 
 enum class ThemeChoice(val label: Int) {
     SYSTEM(R.string.theme_system),
@@ -120,32 +118,43 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val legacyHide = booleanPreferencesKey("hide_content")
     }
 
-    val settings: StateFlow<AppSettings> = context.appDataStore.data
-        .map { it.toSettings() }
-        .stateIn(scope, SharingStarted.Eagerly, AppSettings())
-
-    /** Only what is saved, never the placeholder [settings] starts with; a failed read is tried again. */
-    val stored: Flow<AppSettings> = context.appDataStore.data.map { it.toSettings() }.retryWhen { e, _ ->
-        (e is IOException).also { if (it) delay(5_000) }
+    /**
+     * The settings and the servers. While they can't be read, the settings are the defaults with everything that hides
+     * something on, and the servers aren't known: that is never "no servers".
+     */
+    val safe = SafePrefs(context.appDataStore, File(context.filesDir, "datastore/printctrl.preferences_pb")) {
+        it[K.hideScreenshots] = true
+        it[K.hideRecents] = true
+        it[K.hideInWidgets] = true
     }
+
+    val settings: StateFlow<AppSettings> = safe.dataOrCautious
+        .map { it.toSettings() }
+        .stateIn(scope, SharingStarted.Eagerly, safe.cautious.toSettings())
+
+    /** Only what is saved, never the placeholder [settings] starts with; while that can't be read, this waits. */
+    val stored: Flow<AppSettings> = safe.data.map { it.toSettings() }
 
     init {
         // Versions before 1.0.3 stored the choice for the old opt-in stats under keys starting with
         // "usage_". Nothing uses them any more, so they're deleted from the phone.
         scope.launch {
             runCatching {
-                context.appDataStore.edit { p ->
+                safe.edit { p ->
                     p.asMap().keys.filter { it.name.startsWith("usage_") }.forEach { p.remove(it) }
                 }
             }
         }
     }
 
-    /** Reads the stored settings directly, for decisions that mustn't use the placeholder [settings] starts with. */
-    suspend fun current(): AppSettings = context.appDataStore.data.first().toSettings()
+    /**
+     * Reads the stored settings directly, for decisions that mustn't use the placeholder [settings] starts with. Look at
+     * `safe.unreadable` after it: then these are the cautious ones.
+     */
+    suspend fun current(): AppSettings = safe.dataOrCautious.first().toSettings()
 
     suspend fun update(transform: (AppSettings) -> AppSettings) {
-        context.savePrefs { p ->
+        safe.save { p ->
             val s = transform(p.toSettings())
             write(p, s)
         }
