@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl
 
+import kotlinx.coroutines.NonCancellable
 import android.content.Context
 import java.io.File
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -221,8 +222,14 @@ class AppContainer(val context: Context) {
 
     /** Turns the app lock off (after the PIN was confirmed): secrets go back to Keystore-only encryption. Throws, still on, when they can't. */
     suspend fun disableLock() {
-        servers.applySealing(false)
-        vault.disable()
+        try {
+            servers.applySealing(false)
+            vault.disable()
+        } catch (e: Exception) {
+            // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
+            withContext(NonCancellable) { runCatching { servers.applySealing(shouldSeal()) } }
+            throw e
+        }
     }
 
     /**
