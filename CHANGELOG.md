@@ -15,6 +15,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 - The regular check for notifications no longer stops and starts again each time PrintCtrl starts.
 - A web page that something in between sends, such as a proxy's sign-in page, is no longer taken as the server's answer to a change. Before, a deleted item could disappear from the list although the server never got the request.
 - **Damaged settings no longer count as none.** When the file with your settings couldn't be read, PrintCtrl started with the standard settings without a word, and the next change replaced your own. Now it says so, changes nothing, and lets you try again or start over. Your servers are in that file too, so until then nothing connects, the "Hide in …" options count as on, and PrintCtrl no longer looks as if no server was ever set up. A file that is only unreadable for a moment is tried again by itself.
+- **A change that Bambuddy or Spoolman sends on to another address is no longer taken for done.** Deleting something, or pausing a print, was then answered with "ok" although nothing had happened. PrintCtrl now says that it wasn't carried out.
 
 ### Security
 - **The app lock only goes off once that is saved.** On a phone with full storage, turning it off could delete its keys although "off" wasn't saved, and at the next start no PIN opened the lock any more. Now the lock stays on, your PIN keeps working, and PrintCtrl says so.

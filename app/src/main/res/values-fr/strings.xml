@@ -1150,4 +1150,5 @@
     <string name="settings_unreadable_sure_body">Vous devrez refaire vos propres réglages. Les options comme « Masquer dans les captures d\'écran » seront désactivées. Le fichier endommagé est conservé. Vous devrez aussi ajouter de nouveau vos serveurs.</string>
     <string name="settings_unreadable_back">Retour</string>
     <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
+    <string name="error_change_redirected">Le serveur a renvoyé cette modification vers une autre adresse (%1$s), elle n\'a donc pas été effectuée. Vérifiez l\'adresse du serveur dans PrintCtrl.</string>
 </resources>

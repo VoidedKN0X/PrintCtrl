@@ -1059,4 +1059,5 @@
     <string name="settings_unreadable_sure_body">Je moet je eigen instellingen opnieuw maken. Opties zoals \"Verbergen in screenshots\" staan dan uit. Het beschadigde bestand wordt bewaard. Je moet ook je servers opnieuw toevoegen.</string>
     <string name="settings_unreadable_back">Terug</string>
     <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
+    <string name="error_change_redirected">De server stuurde deze wijziging door naar een ander adres (%1$s), dus ze is niet uitgevoerd. Controleer het serveradres in PrintCtrl.</string>
 </resources>

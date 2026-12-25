@@ -107,6 +107,7 @@ suspend fun OkHttpClient.text(request: Request, reads: Boolean = request.method 
     val out = if (once == null) request else request.newBuilder().method(request.method, once).build()
     return try {
         newCall(out).awaitRead { r ->
+            if (once != null && turnedIntoARead(r, request.method)) throw UserMessageException(R.string.error_change_redirected, r.request.url.host)
             val body = r.body?.textAtMost().orEmpty()
             if (!r.isSuccessful) throw ApiException(r.code, errorDetail(body))
             // A page from something in between (a proxy's sign-in) isn't the server's answer, also with "200 OK".
