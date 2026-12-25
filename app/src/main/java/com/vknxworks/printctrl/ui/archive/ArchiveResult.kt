@@ -130,7 +130,6 @@ fun ResultGroup(api: BambuddyClient, a: Archive, onChanged: () -> Unit) {
         scope.launch {
             try {
                 block()
-                onChanged()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
@@ -138,6 +137,8 @@ fun ResultGroup(api: BambuddyClient, a: Archive, onChanged: () -> Unit) {
             } finally {
                 busy = false
             }
+            // Also after a failure: without an answer Bambuddy may have it already, and then the page shows it.
+            onChanged()
         }
     }
 

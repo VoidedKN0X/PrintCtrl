@@ -11,6 +11,10 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.vknxworks.printctrl.R
+import java.io.IOException
+import kotlinx.coroutines.flow.retryWhen
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
@@ -119,6 +123,11 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
     val settings: StateFlow<AppSettings> = context.appDataStore.data
         .map { it.toSettings() }
         .stateIn(scope, SharingStarted.Eagerly, AppSettings())
+
+    /** Only what is saved, never the placeholder [settings] starts with; a failed read is tried again. */
+    val stored: Flow<AppSettings> = context.appDataStore.data.map { it.toSettings() }.retryWhen { e, _ ->
+        (e is IOException).also { if (it) delay(5_000) }
+    }
 
     init {
         // Versions before 1.0.3 stored the choice for the old opt-in stats under keys starting with

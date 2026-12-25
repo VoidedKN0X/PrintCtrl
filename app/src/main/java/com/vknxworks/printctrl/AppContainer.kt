@@ -340,8 +340,9 @@ class AppContainer(val context: Context) {
             bambuddy.collect { if (it != null) cameras.warmUp() }
         }
         // Background checks follow the chosen notification mode.
+        // Not from the placeholder: that says "off", and at every start the check would stop itself.
         appScope.launch {
-            settings.settings.map { it.notifyMode }.distinctUntilChanged().collect { PollWorker.schedule(context, it) }
+            settings.stored.map { it.notifyMode }.distinctUntilChanged().collect { PollWorker.schedule(context, it) }
         }
         // Live printer updates run only while the app is on screen.
         appScope.launch(Dispatchers.Main) {
