@@ -70,8 +70,15 @@ fun BackupGroup() {
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
+            // Read now: Android may have ended the app behind its file page. What can't be read is never left out in silence.
+            val own = c.settings.saved()
+            val setup = c.servers.saved()
+            if (own == null || setup == null) {
+                Toast.makeText(context, if (own == null) R.string.settings_unreadable else R.string.backup_servers_unreadable, Toast.LENGTH_LONG).show()
+                return@launch
+            }
             val ok = runCatching {
-                val text = SettingsBackups.export(c.settings.settings.value, c.servers.setup.value, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
+                val text = SettingsBackups.export(own, setup, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } ?: throw UserMessageException(R.string.err_write_file)
                 }

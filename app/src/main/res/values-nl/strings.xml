@@ -854,6 +854,7 @@
     <string name="backup_restore_sub">Laad een instellingenbestand dat je eerder bewaard hebt</string>
     <string name="backup_saved">Instellingen opgeslagen</string>
     <string name="backup_save_failed">Het bestand kon niet opgeslagen worden</string>
+    <string name="backup_servers_unreadable">Er is niets opgeslagen: de lijst met servers kan niet gelezen worden.</string>
     <string name="backup_not_valid">Dat is geen instellingenbestand van PrintCtrl</string>
     <string name="backup_too_new">Dit bestand komt van een nieuwere PrintCtrl. Werk eerst de app bij.</string>
     <string name="backup_restore_title">Deze instellingen terugzetten?</string>

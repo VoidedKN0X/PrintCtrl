@@ -316,6 +316,7 @@ class AppContainer(val context: Context) {
     init {
         SavedSecrets.sealing = { vault.enabled && !settings.settings.value.backgroundUse }
         AppLock.onLocked = { onLocked() }
+        appScope.launch(Dispatchers.IO) { runCatching { KnownPrinters.sealOld(context) } }
         // Without the lock's seal nothing else moves the secrets to a new Keystore key, while the old one still works.
         if (!vault.enabled) appScope.launch(Dispatchers.IO) { runCatching { servers.applySealing(false) } }
         // Turning notifications or the progress notification on unseals the secrets (they sign in while

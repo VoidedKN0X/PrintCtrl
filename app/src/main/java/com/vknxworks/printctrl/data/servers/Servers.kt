@@ -11,6 +11,7 @@ import com.vknxworks.printctrl.data.settings.save
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.serialization.Serializable
@@ -163,6 +164,12 @@ class ServerStore(private val safe: SafePrefs, scope: CoroutineScope) {
     @Volatile
     var damaged: Boolean = false
         private set
+
+    /** The saved servers, read now; null while they can't be read. Never "no servers" for that. */
+    suspend fun saved(): ServerSetup? {
+        val p = safe.dataOrCautious.first()
+        return if (p === safe.cautious) null else if (p[key] == null) ServerSetup() else decode(p[key])
+    }
 
     suspend fun save(kind: ServerKind, config: ServerConfig?) {
         safe.save { it.putServer(kind, config, System.currentTimeMillis()) }

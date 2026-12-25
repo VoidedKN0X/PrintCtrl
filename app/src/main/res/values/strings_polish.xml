@@ -9,6 +9,7 @@
     <string name="backup_restore_sub">Load a settings file saved before</string>
     <string name="backup_saved">Settings saved</string>
     <string name="backup_save_failed">Couldn\'t save the file</string>
+    <string name="backup_servers_unreadable">Nothing was saved: the list of servers can\'t be read.</string>
     <string name="backup_not_valid">That isn\'t a PrintCtrl settings file</string>
     <string name="backup_too_new">This file is from a newer PrintCtrl. Update the app first.</string>
     <string name="backup_restore_title">Restore these settings?</string>

@@ -49,7 +49,30 @@ object KnownPrinters {
         return runCatching { json.decodeFromString(serializer, plain) }.getOrDefault(emptyList())
     }
 
+    /**
+     * Encrypts a list from before encryption now, not only when the printers have loaded again, and drops the one the
+     * widget had, with its job names. Without a data key everything stays as it is until the next start.
+     */
+    @Synchronized
+    fun sealOld(context: Context) {
+        val mine = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val saved = mine.getString(KEY, null)
+        val raw = saved ?: context.getSharedPreferences(OLD_PREFS, Context.MODE_PRIVATE).getString(KEY, null) ?: return
+        if (!SealedText.isSealed(raw)) {
+            val sealed = sealedFrom(raw) { DataAtRest.key(context) } ?: return
+            if (!mine.edit().putString(KEY, sealed).commit()) return
+        }
+        dropWidgetLeftovers(context)
+    }
+
+    /** The ids and names in [raw], encrypted; null when it can't be read or there is no key. */
+    internal fun sealedFrom(raw: String, key: () -> ByteArray?): String? {
+        val list = runCatching { json.decodeFromString(serializer, raw) }.getOrNull() ?: return null
+        return SealedText.seal(key(), json.encodeToString(serializer, list))
+    }
+
     /** Saves the ids and names of [printers]; writes only when they changed. */
+    @Synchronized
     fun save(context: Context, printers: List<LivePrinter>) {
         val now = printers.map { KnownPrinter(it.id, it.name) }
         if (now == last && !unsaved) return
@@ -63,6 +86,7 @@ object KnownPrinters {
     }
 
     /** Forgets every printer (the Bambuddy server was removed). */
+    @Synchronized
     fun clear(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
         last = null

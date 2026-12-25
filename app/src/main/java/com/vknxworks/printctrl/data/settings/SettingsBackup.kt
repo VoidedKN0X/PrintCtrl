@@ -149,7 +149,7 @@ object SettingsBackups {
                 currency = s.currency ?: cur.currency,
             )
         }
-        val current = store.setup.value
+        val current = store.saved()
         val missing = mutableListOf<ServerKind>()
         var trustAgain = false
         for (kind in ServerKind.entries) {

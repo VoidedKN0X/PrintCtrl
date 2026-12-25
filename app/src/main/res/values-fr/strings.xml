@@ -931,6 +931,7 @@
     <string name="backup_restore_sub">Charger un fichier de paramètres enregistré auparavant</string>
     <string name="backup_saved">Paramètres enregistrés</string>
     <string name="backup_save_failed">Impossible d\'enregistrer le fichier</string>
+    <string name="backup_servers_unreadable">Rien n’a été enregistré : la liste des serveurs est illisible.</string>
     <string name="backup_not_valid">Ce n\'est pas un fichier de paramètres PrintCtrl</string>
     <string name="backup_too_new">Ce fichier provient d\'un PrintCtrl plus récent. Mettez d\'abord l\'application à jour.</string>
     <string name="backup_restore_title">Restaurer ces paramètres ?</string>

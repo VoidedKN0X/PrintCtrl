@@ -153,6 +153,9 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
      */
     suspend fun current(): AppSettings = safe.dataOrCautious.first().toSettings()
 
+    /** The saved settings, or null while they can't be read: never what only counts meanwhile. Waits for the first read. */
+    suspend fun saved(): AppSettings? = safe.dataOrCautious.first().takeIf { it !== safe.cautious }?.toSettings()
+
     suspend fun update(transform: (AppSettings) -> AppSettings) {
         safe.save { p ->
             val s = transform(p.toSettings())

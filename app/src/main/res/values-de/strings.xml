@@ -931,6 +931,7 @@
     <string name="backup_restore_sub">Eine früher gespeicherte Einstellungsdatei laden</string>
     <string name="backup_saved">Einstellungen gespeichert</string>
     <string name="backup_save_failed">Die Datei konnte nicht gespeichert werden</string>
+    <string name="backup_servers_unreadable">Nichts gespeichert: Die Liste der Server ist nicht lesbar.</string>
     <string name="backup_not_valid">Das ist keine PrintCtrl-Einstellungsdatei</string>
     <string name="backup_too_new">Diese Datei stammt aus einem neueren PrintCtrl. Aktualisiere zuerst die App.</string>
     <string name="backup_restore_title">Diese Einstellungen wiederherstellen?</string>

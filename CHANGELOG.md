@@ -4,6 +4,16 @@ What changed in each PrintCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.4 (2026-12-26)
+
+CHECKED_LINE
+
+### Fixed
+- **A settings file never holds the standard settings in place of yours.** While your settings couldn't be read, "Back up settings" wrote the ones that count meanwhile, without your servers, and said it had worked. The same could happen when Android ended PrintCtrl while you picked the file. Now PrintCtrl waits until everything has been read, and saves nothing and says so when your settings or your servers can't be.
+
+### Security
+- The names of your printers, kept for notifications, are encrypted as soon as PrintCtrl starts if an old version had saved them unencrypted. Before, that waited until the printers had loaded again.
+
 ## v1.20.3 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with a made-up Bambuddy server. With a server that takes a command and then closes the connection without an answer, one tap on "Pause" in 1.20.2 reached the server three times; in this version once, and PrintCtrl said that it isn't known whether it was carried out. When the server sent the command on to another address, PrintCtrl said that it wasn't carried out and the print stayed as it was. A build like the released one, updated from 1.20.2 with the app lock on: the PIN and the server were kept, a wrong PIN was refused, and the lock turned off and on again. A test build with a made-up confirmation instead of the phone's screen lock: two photos that Bambuddy hadn't confirmed were offered on the print's page; sent without an answer, the photo stayed; sent with an answer, it was removed from the phone; "Delete photo" asked first and then deleted the other. With a damaged lock file the PIN still worked; with damaged settings PrintCtrl said so, Try again brought everything back once the file could be read, and Start over went back to the first page with the damaged file put aside; "Forgot PIN?" removed the server, that file and the lock. Not tried on a phone: taking a photo, Spoolman, turning the lock off or saving settings with full storage, a damaged list of servers, both copies of the lock file damaged, the regular check for notifications over a longer time, a web page instead of the server's answer, "Forgot PIN?" with something that can't be deleted, and the fingerprint with this version.
