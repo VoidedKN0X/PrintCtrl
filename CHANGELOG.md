@@ -4,6 +4,22 @@ What changed in each PrintCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.3 (2026-12-25)
+
+### Fixed
+- **A command is sent to Bambuddy once.** When the connection ended before the answer, PrintCtrl could send the same command again by itself: moving the head, pausing or starting a print. It now says that no answer came, so you can check the printer first.
+- **A photo for the archive stays until Bambuddy has it.** If sending fails, the photo stays in PrintCtrl's own storage, without its location, and the print's page offers "Send again" and "Delete photo". Before, it was gone.
+- When the phone's storage is full, a change to the settings or servers is refused with a message and everything stays as it was saved.
+- Saved files are replaced in one step, so the old one is still there if the phone stops in between.
+- Adding a server while the list of servers is damaged keeps a copy of the damaged list.
+- The regular check for notifications no longer stops and starts again each time PrintCtrl starts.
+- A web page that something in between sends, such as a proxy's sign-in page, is no longer taken as the server's answer to a change. Before, a deleted item could disappear from the list although the server never got the request.
+- **Damaged settings no longer count as none.** When the file with your settings couldn't be read, PrintCtrl started with the standard settings without a word, and the next change replaced your own. Now it says so, changes nothing, and lets you try again or start over. Your servers are in that file too, so until then nothing connects, the "Hide in …" options count as on, and PrintCtrl no longer looks as if no server was ever set up. A file that is only unreadable for a moment is tried again by itself.
+
+### Security
+- **The app lock only goes off once that is saved.** On a phone with full storage, turning it off could delete its keys although "off" wasn't saved, and at the next start no PIN opened the lock any more. Now the lock stays on, your PIN keeps working, and PrintCtrl says so.
+- **A damaged lock file no longer opens the app.** Android reads such a file as an empty one, so PrintCtrl took it for "no app lock". The lock is now saved in two places with a checksum. If one is damaged, the other counts and your PIN keeps working. If both are, the app stays locked.
+
 ## v1.20.2 (2026-12-24)
 
 Checked before this release was published, on a Samsung Galaxy S9 with a made-up Bambuddy server. A build like the released one, updated from 1.20.1 with the app lock on: the PIN and the login were kept, also after a restart, and a wrong PIN was refused. A test build with made-up failures of the secure keys and a made-up fingerprint: with the PIN's key failing, nothing on the phone changed, and the PIN worked again once the key did; the fingerprint opened the lock and a new PIN was chosen; with the fingerprint failing too, the reset kept the server and the settings, the old PIN was refused and the new one opened the app after a restart; the API key was still there, because the lock doesn't seal it while the progress notification is on, as it is after installing; typing a new API key then worked. Not tried with PrintCtrl: a phone that really lost its key, a real fingerprint, the reset with a real screen lock, a real Bambuddy or Spoolman server, the login for Spoolman, an API key that can't be opened (sealed by the lock, or because the secure storage failed or only didn't answer), a damaged list of servers, changing a server's address, and the new pages in Dutch, German and French.
