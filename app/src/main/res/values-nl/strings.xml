@@ -1048,4 +1048,5 @@
     <string name="result_photo_unsent">Bambuddy heeft deze foto\'s niet bevestigd. Ze staan alleen op deze telefoon, in PrintCtrl. Kijk of een foto hierboven al staat voor je hem opnieuw verstuurt.</string>
     <string name="result_photo_send">Opnieuw versturen</string>
     <string name="result_photo_unsent_delete">Deze foto staat alleen op deze telefoon, in PrintCtrl. Je kunt hem niet terughalen.</string>
+    <string name="err_page_answered">Er antwoordde een webpagina in plaats van je server, dus dit is waarschijnlijk niet gebeurd.</string>
 </resources>

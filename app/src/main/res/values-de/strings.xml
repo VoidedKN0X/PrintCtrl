@@ -1139,4 +1139,5 @@
     <string name="result_photo_unsent">Bambuddy hat diese Fotos nicht bestätigt. Sie sind nur auf diesem Handy, in PrintCtrl. Sieh nach, ob ein Foto oben schon steht, bevor du es erneut sendest.</string>
     <string name="result_photo_send">Erneut senden</string>
     <string name="result_photo_unsent_delete">Dieses Foto ist nur auf diesem Handy, in PrintCtrl. Es lässt sich nicht zurückholen.</string>
+    <string name="err_page_answered">Statt deinem Server hat eine Webseite geantwortet, das wurde also vermutlich nicht ausgeführt.</string>
 </resources>

@@ -1139,4 +1139,5 @@
     <string name="result_photo_unsent">Bambuddy n\'a pas confirmé ces photos. Elles ne sont que sur ce téléphone, dans PrintCtrl. Regardez si une photo est déjà ci-dessus avant de la renvoyer.</string>
     <string name="result_photo_send">Renvoyer</string>
     <string name="result_photo_unsent_delete">Cette photo n\'est que sur ce téléphone, dans PrintCtrl. Elle ne pourra pas être récupérée.</string>
+    <string name="err_page_answered">Une page web a répondu à la place de votre serveur : cela n\'a probablement pas été fait.</string>
 </resources>

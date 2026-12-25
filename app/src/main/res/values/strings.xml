@@ -831,4 +831,5 @@
     <string name="result_photo_unsent">Bambuddy hasn\'t confirmed these photos. They are only on this phone, in PrintCtrl. Look whether a photo is already above before you send it again.</string>
     <string name="result_photo_send">Send again</string>
     <string name="result_photo_unsent_delete">This photo is only on this phone, in PrintCtrl. It can\'t be brought back.</string>
+    <string name="err_page_answered">A web page answered instead of your server, so this was probably not done.</string>
 </resources>
