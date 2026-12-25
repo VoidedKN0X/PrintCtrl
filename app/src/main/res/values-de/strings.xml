@@ -43,6 +43,7 @@
     <string name="err_timeout">Der Server hat zu lange für die Antwort gebraucht.</string>
     <string name="err_tls">Sichere Verbindung fehlgeschlagen: %1$s</string>
     <string name="err_network">Netzwerkfehler</string>
+    <string name="err_no_answer">Der Server hat nicht geantwortet, daher ist nicht sicher, ob das ausgeführt wurde. Sieh erst nach, bevor du es noch einmal machst.</string>
     <string name="err_generic">Etwas ist schiefgelaufen</string>
 
     <!-- Welcome -->

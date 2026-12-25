@@ -138,7 +138,9 @@ suspend fun BambuddyClient.moveLibraryFile(id: Int, folderId: Int?) {
         put("file_ids", buildJsonArray { add(JsonPrimitive(id)) })
         put("folder_id", folderId?.let { JsonPrimitive(it) } ?: JsonNull)
     }
-    val result = runCatching { parse(post("library/files/move", json = body.toString()), MoveResult.serializer()) }.getOrNull() ?: return
+    val answer = post("library/files/move", json = body.toString())
+    // Only an answer without the counts is taken as moved; a move that failed is reported.
+    val result = runCatching { parse(answer, MoveResult.serializer()) }.getOrNull() ?: return
     if (result.moved == 0 && result.skipped > 0) {
         throw MoveSkippedException(result.skippedReasons.firstOrNull()?.reason?.takeIf { it.isNotBlank() } ?: "skipped")
     }

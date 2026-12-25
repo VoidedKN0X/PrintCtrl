@@ -391,7 +391,7 @@ private fun displayName(context: android.content.Context, uri: Uri): String? =
 
 /**
  * Streams a picked or shared file from the phone, so even a large one never has to fit in memory.
- * Opened again if OkHttp has to send the body a second time.
+ * It goes out once: a second time could leave the file in the library twice.
  */
 private class UriBody(private val context: android.content.Context, private val uri: Uri, private val size: Long) : RequestBody() {
     override fun contentType() = "application/octet-stream".toMediaType()

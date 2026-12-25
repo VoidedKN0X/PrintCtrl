@@ -40,6 +40,7 @@
     <string name="err_timeout">The server took too long to answer.</string>
     <string name="err_tls">Secure connection failed: %1$s</string>
     <string name="err_network">Network error</string>
+    <string name="err_no_answer">The server didn\'t answer, so it isn\'t known whether this was carried out. Check first before you do it again.</string>
     <string name="err_generic">Something went wrong</string>
 
     <!-- Welcome -->

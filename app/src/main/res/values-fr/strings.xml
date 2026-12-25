@@ -43,6 +43,7 @@
     <string name="err_timeout">Le serveur a mis trop de temps à répondre.</string>
     <string name="err_tls">Échec de la connexion sécurisée : %1$s</string>
     <string name="err_network">Erreur réseau</string>
+    <string name="err_no_answer">Le serveur n\'a pas répondu, on ne sait donc pas si cela a été fait. Vérifiez avant de recommencer.</string>
     <string name="err_generic">Une erreur s\'est produite</string>
 
     <!-- Welcome -->

@@ -32,9 +32,9 @@ class BambuddyClient(val conn: ServerConnection) {
         return parse(body, serializer)
     }
 
-    internal suspend fun post(path: String, query: Map<String, String> = emptyMap(), json: String = "{}"): String {
+    internal suspend fun post(path: String, query: Map<String, String> = emptyMap(), json: String = "{}", reads: Boolean = false): String {
         val u = url(path).apply { query.forEach { (k, v) -> addQueryParameter(k, v) } }.build()
-        return http.text(Request.Builder().url(u).post(json.toRequestBody(JSON)).build())
+        return http.text(Request.Builder().url(u).post(json.toRequestBody(JSON)).build(), reads)
     }
 
     internal fun <T> parse(body: String, serializer: KSerializer<T>): T = try {
@@ -106,14 +106,14 @@ class BambuddyClient(val conn: ServerConnection) {
 
     suspend fun cameraToken(forceNew: Boolean = false): String = tokenLock.withLock {
         val cached = cachedCameraToken?.takeIf { !forceNew && it.second > System.currentTimeMillis() }?.first
-        cached ?: parse(post("printers/camera/stream-token"), Token.serializer()).token.also { t ->
+        cached ?: parse(post("printers/camera/stream-token", reads = true), Token.serializer()).token.also { t ->
             cachedCameraToken = t to System.currentTimeMillis() + TOKEN_REUSE_MS
         }
     }
 
     suspend fun socketToken(forceNew: Boolean = false): String = tokenLock.withLock {
         val cached = cachedSocketToken?.takeIf { !forceNew && it.second > System.currentTimeMillis() }?.first
-        cached ?: parse(post("auth/ws-token"), Token.serializer()).token.also { t ->
+        cached ?: parse(post("auth/ws-token", reads = true), Token.serializer()).token.also { t ->
             cachedSocketToken = t to System.currentTimeMillis() + TOKEN_REUSE_MS
         }
     }

@@ -12,6 +12,7 @@ import okhttp3.Callback
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okhttp3.ResponseBody
 import okio.Buffer
@@ -97,11 +98,23 @@ suspend fun <T> Call.awaitRead(read: (Response) -> T): T = suspendCancellableCor
     })
 }
 
-/** Sends [request] and returns the body as text, or throws [ApiException] for an error status. */
-suspend fun OkHttpClient.text(request: Request): String = newCall(request).awaitRead { r ->
-    val body = r.body?.textAtMost().orEmpty()
-    if (!r.isSuccessful) throw ApiException(r.code, errorDetail(body))
-    body
+/**
+ * Sends [request] and returns the body as text, or throws [ApiException] for an error status. Unless it only [reads]
+ * it goes out [Once], and when no answer comes after that, the message says it isn't known whether it was carried out.
+ */
+suspend fun OkHttpClient.text(request: Request, reads: Boolean = request.method == "GET"): String {
+    val once = if (reads) null else Once(request.body ?: ByteArray(0).toRequestBody())
+    val out = if (once == null) request else request.newBuilder().method(request.method, once).build()
+    return try {
+        newCall(out).awaitRead { r ->
+            val body = r.body?.textAtMost().orEmpty()
+            if (!r.isSuccessful) throw ApiException(r.code, errorDetail(body))
+            body
+        }
+    } catch (e: IOException) {
+        if (once?.sent == true && e !is ApiException && e !is UserMessageException) throw UserMessageException(R.string.err_no_answer)
+        throw e
+    }
 }
 
 /** Bambuddy answers errors with {"detail": ...}, Spoolman with {"message": ...}. */

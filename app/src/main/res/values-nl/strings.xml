@@ -28,6 +28,7 @@
     <string name="err_timeout">De server deed er te lang over om te antwoorden.</string>
     <string name="err_tls">Veilige verbinding mislukt: %1$s</string>
     <string name="err_network">Netwerkfout</string>
+    <string name="err_no_answer">De server antwoordde niet, dus het is niet zeker of dit is uitgevoerd. Kijk het eerst na voor je het opnieuw doet.</string>
     <string name="err_generic">Er ging iets mis</string>
     <string name="welcome_intro">Je Bambuddy-printers en Spoolman-spoelen in één app. Verbind de server die je gebruikt; de andere kun je later toevoegen op de pagina Jij (tik op je profielfoto).</string>
     <string name="welcome_bambuddy">Printers, live camera, bediening en fouten</string>
