@@ -74,6 +74,7 @@ fun BackupGroup() {
             val own = c.settings.saved()
             val setup = c.servers.saved()
             if (own == null || setup == null) {
+                withContext(Dispatchers.IO) { com.vknxworks.printctrl.data.ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
                 Toast.makeText(context, if (own == null) R.string.settings_unreadable else R.string.backup_servers_unreadable, Toast.LENGTH_LONG).show()
                 return@launch
             }
