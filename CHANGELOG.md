@@ -4,6 +4,13 @@ What changed in each PrintCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.5 (2026-12-26)
+
+CHECKED_LINE
+
+### Fixed
+- **A change no longer fails because the server closed an idle connection.** Many servers close a connection after a few seconds without a request. The next change was then sent on it and never arrived, and PrintCtrl showed an error although the server was there. Every change now gets a new connection, and still goes out once.
+
 ## v1.20.4 (2026-12-26)
 
 Checked before this release was published, on a Samsung Galaxy S9 with made-up servers that were never contacted, in test copies shrunk like the released one and without access to a network, and without a crash. **By tapping:** updating from 1.20.3 with the app lock on kept the PIN and the server, and the lock was turned off and on again with a restart after each. "Back up settings" and "Restore settings", each with PrintCtrl ended by Android while the file page was open, once with a PIN and once without a lock: PrintCtrl came back on the Settings page, the file held the settings, and restoring it asked first and then brought the server back. In 1.20.3 the same backup ended on the first page with an empty file. With damaged settings PrintCtrl says that they can't be read. Printer names that an old version had saved unencrypted were encrypted at the first start. Adding a server while the list of servers was damaged kept the damaged list under a name of its own. The servers, the unencrypted names and the damage were put there with test commands. **Only in automatic tests or read in the code:** that "Back up settings" saves nothing while your settings or servers can't be read; with settings that stay damaged, its page can't be reached by tapping. **Not tried:** a real Bambuddy or Spoolman server, a real printer and the fingerprint.

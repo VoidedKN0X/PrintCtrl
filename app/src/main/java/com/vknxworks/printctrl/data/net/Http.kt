@@ -106,7 +106,7 @@ suspend fun OkHttpClient.text(request: Request, reads: Boolean = request.method 
     val once = if (reads) null else Once(request.body ?: ByteArray(0).toRequestBody())
     val out = if (once == null) request else request.newBuilder().method(request.method, once).build()
     return try {
-        newCall(out).awaitRead { r ->
+        (if (once != null) forChanges() else this).newCall(out).awaitRead { r ->
             if (once != null && turnedIntoARead(r, request.method)) throw UserMessageException(R.string.error_change_redirected, r.request.url.host)
             val body = r.body?.textAtMost().orEmpty()
             if (!r.isSuccessful) throw ApiException(r.code, errorDetail(body))
