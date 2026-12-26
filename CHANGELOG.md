@@ -21,6 +21,7 @@ CHECKED_LINE
 - The message when "Forgot PIN?" couldn't delete everything is short enough to be read whole.
 - "Not known if it was done" now comes first in the message after a change without an answer, so that it isn't cut off.
 - After a wrong PIN, some of the keys you had pressed lost their background.
+- When your settings can't be read, saving them to a file no longer leaves an empty file behind.
 
 ## v1.20.5 (2026-12-26)
 
