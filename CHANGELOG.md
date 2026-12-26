@@ -9,7 +9,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 CHECKED_LINE
 
 ### Fixed
-- **A change no longer fails because the server closed an idle connection.** Many servers close a connection after a few seconds without a request. The next change was then sent on it and never arrived, and PrintCtrl showed an error although the server was there. Every change now gets a new connection, and still goes out once.
+- **A change no longer fails because the server closed an idle connection.** Many servers close a connection after a few seconds without a request. The next change could then be sent on it and never arrive, and PrintCtrl showed an error although the server was there. Every change now gets a new connection, and still goes out once.
 
 ## v1.20.4 (2026-12-26)
 
