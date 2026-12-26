@@ -1,4 +1,6 @@
 package com.vknxworks.printctrl.ui.components
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.layout.safeDrawingPadding
 import com.vknxworks.printctrl.ui.theme.islandToggle
 import com.vknxworks.printctrl.ui.theme.islandTrack
 import com.vknxworks.printctrl.ui.theme.islandBar
@@ -540,7 +542,9 @@ fun CtrlAlertDialog(
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = confirmButton,
-        modifier = modifier.border(CardBorder, CtrlShapes.Dialog),
+        // Above the keyboard, buttons included: it covered them with a longer text.
+        modifier = modifier.safeDrawingPadding().border(CardBorder, CtrlShapes.Dialog),
+        properties = DialogProperties(decorFitsSystemWindows = false),
         dismissButton = dismissButton,
         icon = icon,
         title = title,

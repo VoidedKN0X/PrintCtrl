@@ -222,14 +222,8 @@ class AppContainer(val context: Context) {
 
     /** Turns the app lock off (after the PIN was confirmed): secrets go back to Keystore-only encryption. Throws, still on, when they can't. */
     suspend fun disableLock() {
-        try {
-            servers.applySealing(false)
-            vault.disable()
-        } catch (e: Exception) {
-            // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
-            withContext(NonCancellable) { runCatching { servers.applySealing(shouldSeal()) } }
-            throw e
-        }
+        // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
+        vault.turnOff(sealAgain = { withContext(NonCancellable) { runCatching { servers.applySealing(shouldSeal()) } } }) { servers.applySealing(false) }
     }
 
     /**

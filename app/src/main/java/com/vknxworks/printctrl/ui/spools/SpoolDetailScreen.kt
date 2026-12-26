@@ -319,7 +319,7 @@ private fun WeighDialog(spool: Spool, onDismiss: () -> Unit, onConfirm: (Double)
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.weigh_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.weigh_body))
                 CtrlTextField(
                     text, { text = it },
@@ -365,7 +365,7 @@ private fun AdjustDialog(onDismiss: () -> Unit, onConfirm: (Double) -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.adjust_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.adjust_body))
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     SegmentedButton(selected = !giveBack, onClick = { giveBack = false }, shape = SegmentedButtonDefaults.itemShape(0, 2, baseShape = CtrlShapes.Control)) {
@@ -403,7 +403,7 @@ private fun EditSpoolDialog(spool: Spool, onDismiss: () -> Unit, onConfirm: (Str
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.edit_spool)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 CtrlTextField(location, { location = it }, label = { Text(stringResource(R.string.location)) }, singleLine = true)
                 CtrlTextField(lot, { lot = it }, label = { Text(stringResource(R.string.lot)) }, singleLine = true)
                 CtrlTextField(comment, { comment = it }, label = { Text(stringResource(R.string.comment)) })

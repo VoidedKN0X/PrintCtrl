@@ -4,6 +4,24 @@ What changed in each PrintCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.6 (2026-12-26)
+
+CHECKED_LINE
+
+### Changed
+- **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
+
+### Fixed
+- **The keyboard no longer covers the buttons of a dialog.** With "Adjust filament", Cancel and Remove could be behind it. Every dialog now stays above the keyboard, and its text scrolls when there is little room.
+- When the phone's secure storage doesn't answer for a moment while you turn the lock off, the lock stays on. Before, an API key or a password could be left behind that could never be opened again. This was found by reading the code, never seen.
+- Turning the lock off is refused when the app locks at that same moment.
+- Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.
+- The PIN keys no longer move when a longer message comes or goes.
+- With the phone on its side, the PIN keys are beside the title. Before, some or all of them were below the edge of the screen.
+- The message when "Forgot PIN?" couldn't delete everything is short enough to be read whole.
+- "Not known if it was done" now comes first in the message after a change without an answer, so that it isn't cut off.
+- After a wrong PIN, some of the keys you had pressed lost their background.
+
 ## v1.20.5 (2026-12-26)
 
 Checked before this release was published, with test builds shrunk like the released ones and a made-up Spoolman server on a computer that closes a connection after one second without a request; no crash was logged. **On a Samsung Galaxy S9:** after updating from 1.20.4 with the app lock on, the PIN and the server were kept. "Remove 5 g", tapped three seconds after the last request, reached the server once. When the server refused it, or took it without an answer, it also went out once, and PrintCtrl said the first, or that it isn't known. The spool pages, the filaments and the account page were opened, and the lock was turned off and on again with a restart after each. **On an Android emulator:** the same, the first page in Dutch, German and French, and the account page with large text and in the light theme. **Not seen:** the fault itself. 1.20.4 was tried five times this way and lost nothing; its cause was seen in other Ctrl apps with the same code. **Not tried:** a Bambuddy server, a real server and the fingerprint. **Only in automatic tests:** that a change doesn't use a connection that was idle.

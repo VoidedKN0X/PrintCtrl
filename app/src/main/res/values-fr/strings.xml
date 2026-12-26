@@ -43,7 +43,7 @@
     <string name="err_timeout">Le serveur a mis trop de temps à répondre.</string>
     <string name="err_tls">Échec de la connexion sécurisée : %1$s</string>
     <string name="err_network">Erreur réseau</string>
-    <string name="err_no_answer">Le serveur n\'a pas répondu, on ne sait donc pas si cela a été fait. Vérifiez avant de recommencer.</string>
+    <string name="err_no_answer">On ignore si c\'est fait : pas de réponse. Vérifiez d\'abord.</string>
     <string name="err_generic">Une erreur s\'est produite</string>
 
     <!-- Welcome -->
@@ -676,7 +676,7 @@
     <string name="lock_forgot">Code PIN oublié ?</string>
     <string name="lock_forgot_title">Code PIN oublié ?</string>
     <string name="lock_forgot_body">Le code PIN ne peut pas être récupéré, car il chiffre votre clé API et vos identifiants enregistrés. PrintCtrl va retirer Bambuddy et Spoolman avec leur clé API et leurs identifiants, ainsi que les données d\'imprimante, images, notifications et paramètres conservés sur ce téléphone. Rien ne change sur vos serveurs ni vos imprimantes. Si votre téléphone a un verrouillage d\'écran, vous confirmerez d\'abord avec celui-ci.</string>
-    <string name="lock_erase_failed">Le verrouillage est toujours actif : un élément n\'a pas pu être supprimé. Réessayez, ou effacez le stockage de PrintCtrl dans les paramètres Android.</string>
+    <string name="lock_erase_failed">Verrouillage toujours actif : tout n\'a pas été supprimé. Réessayez.</string>
     <string name="lock_reset_prompt_title">Réinitialiser le verrouillage de PrintCtrl</string>
     <string name="lock_reset_prompt_subtitle">Utilisez le verrouillage d\'écran de votre téléphone pour confirmer votre identité</string>
     <string name="lock_reset_prompt_failed">Impossible d\'afficher le verrouillage d\'écran</string>
@@ -692,6 +692,7 @@
     <string name="lock_repeat_pin">Saisissez à nouveau le même code PIN</string>
     <string name="lock_pin_too_easy">Trop facile à deviner. Choisissez un code PIN moins évident.</string>
     <string name="lock_pin_mismatch">Les codes PIN ne correspondent pas. Recommencez.</string>
+    <string name="lock_saving">Enregistrement…</string>
     <string name="lock_save_failed">Impossible d\'enregistrer le code PIN. Réessayez.</string>
     <string name="lock_off_failed">Le verrouillage n\'a pas pu être désactivé et reste actif. Réessayez.</string>
     <string name="lock_ok">OK</string>

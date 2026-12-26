@@ -410,7 +410,7 @@ fun LinkDialog(current: String, onDismiss: () -> Unit, save: suspend (String) ->
         onDismissRequest = { if (!saving) onDismiss() },
         title = { Text(stringResource(R.string.source_link)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.source_link_body))
                 CtrlTextField(link, { link = it; error = null }, label = { Text(stringResource(R.string.source_link_label)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 if (!valid) Text(stringResource(R.string.source_link_invalid), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)

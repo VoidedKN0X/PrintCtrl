@@ -43,7 +43,7 @@
     <string name="err_timeout">Der Server hat zu lange für die Antwort gebraucht.</string>
     <string name="err_tls">Sichere Verbindung fehlgeschlagen: %1$s</string>
     <string name="err_network">Netzwerkfehler</string>
-    <string name="err_no_answer">Der Server hat nicht geantwortet, daher ist nicht sicher, ob das ausgeführt wurde. Sieh erst nach, bevor du es noch einmal machst.</string>
+    <string name="err_no_answer">Unklar, ob es ausgeführt wurde: keine Antwort. Erst nachsehen.</string>
     <string name="err_generic">Etwas ist schiefgelaufen</string>
 
     <!-- Welcome -->
@@ -676,7 +676,7 @@
     <string name="lock_forgot">PIN vergessen?</string>
     <string name="lock_forgot_title">PIN vergessen?</string>
     <string name="lock_forgot_body">Die PIN kann nicht wiederhergestellt werden, weil sie deinen gespeicherten API-Schlüssel und deine Anmeldungen verschlüsselt. PrintCtrl entfernt Bambuddy und Spoolman samt API-Schlüssel und Anmeldungen sowie die auf diesem Handy gespeicherten Druckerdaten, Bilder, Benachrichtigungen und Einstellungen. Auf deinen Servern und Druckern ändert sich nichts. Wenn dein Smartphone eine Displaysperre hat, bestätigst du zuerst damit.</string>
-    <string name="lock_erase_failed">Die App-Sperre ist noch an: Etwas konnte nicht gelöscht werden. Versuche es erneut oder lösche den Speicher von PrintCtrl in den Android-Einstellungen.</string>
+    <string name="lock_erase_failed">Die Sperre ist noch an: Nicht alles ist gelöscht. Versuche es erneut.</string>
     <string name="lock_reset_prompt_title">App-Sperre von PrintCtrl zurücksetzen</string>
     <string name="lock_reset_prompt_subtitle">Bestätige mit der Displaysperre deines Smartphones, dass du es bist</string>
     <string name="lock_reset_prompt_failed">Displaysperre konnte nicht angezeigt werden</string>
@@ -692,6 +692,7 @@
     <string name="lock_repeat_pin">Gib dieselbe PIN noch einmal ein</string>
     <string name="lock_pin_too_easy">Zu leicht zu erraten. Wähle eine weniger naheliegende PIN.</string>
     <string name="lock_pin_mismatch">Die PINs stimmen nicht überein. Fang noch einmal an.</string>
+    <string name="lock_saving">Wird gespeichert…</string>
     <string name="lock_save_failed">PIN konnte nicht gespeichert werden. Versuch es noch einmal.</string>
     <string name="lock_off_failed">Die Sperre konnte nicht ausgeschaltet werden und ist noch an. Versuche es noch einmal.</string>
     <string name="lock_ok">OK</string>

@@ -297,7 +297,7 @@ private fun InventoryWeighDialog(spool: InventorySpool, inv: BambuddyInventory, 
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.weigh_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.weigh_body))
                 CtrlTextField(
                     text, { text = it },
@@ -327,7 +327,7 @@ private fun SetLeftDialog(spool: InventorySpool, viaSpoolman: Boolean, phaseUnkn
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.inv_set_left_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.inv_set_left_body))
                 CtrlTextField(
                     text, { text = it },

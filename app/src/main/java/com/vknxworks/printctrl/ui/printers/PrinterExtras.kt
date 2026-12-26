@@ -203,7 +203,7 @@ fun TargetDialog(title: String, current: Double?, max: Int, onDismiss: () -> Uni
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 CtrlTextField(
                     text, { text = it.filter(Char::isDigit).take(3) },
                     label = { Text(stringResource(R.string.target)) },

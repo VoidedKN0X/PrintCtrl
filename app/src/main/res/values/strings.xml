@@ -40,7 +40,7 @@
     <string name="err_timeout">The server took too long to answer.</string>
     <string name="err_tls">Secure connection failed: %1$s</string>
     <string name="err_network">Network error</string>
-    <string name="err_no_answer">The server didn\'t answer, so it isn\'t known whether this was carried out. Check first before you do it again.</string>
+    <string name="err_no_answer">Not known if it was done: no answer. Check before you repeat it.</string>
     <string name="err_generic">Something went wrong</string>
 
     <!-- Welcome -->
@@ -674,7 +674,7 @@
     <string name="lock_forgot">Forgot PIN?</string>
     <string name="lock_forgot_title">Forgot your PIN?</string>
     <string name="lock_forgot_body">The PIN can\'t be recovered, because it encrypts your saved API key and logins. PrintCtrl will remove Bambuddy and Spoolman with their API key and logins, and the printer data, pictures, notifications and settings kept on this phone. Nothing changes on your servers or printers. If your phone has a screen lock, you\'ll confirm with it first.</string>
-    <string name="lock_erase_failed">The app lock is still on: something couldn\'t be deleted. Try again, or clear PrintCtrl\'s storage in Android\'s settings.</string>
+    <string name="lock_erase_failed">The app lock is still on: not everything could be deleted. Try again.</string>
     <string name="lock_reset_prompt_title">Reset PrintCtrl\'s app lock</string>
     <string name="lock_reset_prompt_subtitle">Use your phone\'s screen lock to confirm it\'s you</string>
     <string name="lock_reset_prompt_failed">Couldn\'t show the screen lock prompt</string>
@@ -690,6 +690,7 @@
     <string name="lock_repeat_pin">Enter the same PIN again</string>
     <string name="lock_pin_too_easy">Too easy to guess. Try a less obvious PIN.</string>
     <string name="lock_pin_mismatch">The PINs didn\'t match. Start again.</string>
+    <string name="lock_saving">Saving…</string>
     <string name="lock_save_failed">Couldn\'t save the PIN. Try again.</string>
     <string name="lock_off_failed">The lock couldn\'t be turned off and is still on. Try again.</string>
     <string name="lock_ok">OK</string>

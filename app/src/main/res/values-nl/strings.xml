@@ -28,7 +28,7 @@
     <string name="err_timeout">De server deed er te lang over om te antwoorden.</string>
     <string name="err_tls">Veilige verbinding mislukt: %1$s</string>
     <string name="err_network">Netwerkfout</string>
-    <string name="err_no_answer">De server antwoordde niet, dus het is niet zeker of dit is uitgevoerd. Kijk het eerst na voor je het opnieuw doet.</string>
+    <string name="err_no_answer">Niet zeker of het gebeurd is: geen antwoord. Kijk dat eerst na.</string>
     <string name="err_generic">Er ging iets mis</string>
     <string name="welcome_intro">Je Bambuddy-printers en Spoolman-spoelen in één app. Verbind de server die je gebruikt; de andere kun je later toevoegen op de pagina Jij (tik op je profielfoto).</string>
     <string name="welcome_bambuddy">Printers, live camera, bediening en fouten</string>
@@ -589,7 +589,7 @@
     <string name="lock_forgot">Pincode vergeten?</string>
     <string name="lock_forgot_title">Je pincode vergeten?</string>
     <string name="lock_forgot_body">De pincode kan niet worden hersteld, omdat ze je opgeslagen API-sleutel en logins versleutelt. PrintCtrl verwijdert Bambuddy en Spoolman met hun API-sleutel en logins, en de printergegevens, beelden, meldingen en instellingen die op deze telefoon staan. Op je servers of printers verandert niets. Heeft je telefoon een schermvergrendeling, dan bevestig je eerst daarmee.</string>
-    <string name="lock_erase_failed">De app-vergrendeling staat nog aan: iets kon niet verwijderd worden. Probeer het opnieuw, of wis de opslag van PrintCtrl in de instellingen van Android.</string>
+    <string name="lock_erase_failed">De vergrendeling staat nog aan: niet alles is gewist. Probeer opnieuw.</string>
     <string name="lock_reset_prompt_title">App-vergrendeling van PrintCtrl resetten</string>
     <string name="lock_reset_prompt_subtitle">Bevestig met de schermvergrendeling van je telefoon dat jij het bent</string>
     <string name="lock_reset_prompt_failed">De schermvergrendeling kon niet getoond worden</string>
@@ -605,6 +605,7 @@
     <string name="lock_repeat_pin">Geef dezelfde pincode nog eens in</string>
     <string name="lock_pin_too_easy">Te makkelijk te raden. Kies een minder voor de hand liggende pincode.</string>
     <string name="lock_pin_mismatch">De pincodes kwamen niet overeen. Begin opnieuw.</string>
+    <string name="lock_saving">Opslaan…</string>
     <string name="lock_save_failed">De pincode kon niet worden opgeslagen. Probeer opnieuw.</string>
     <string name="lock_off_failed">De vergrendeling kon niet worden uitgezet en staat nog aan. Probeer het opnieuw.</string>
     <string name="lock_ok">OK</string>
