@@ -9,7 +9,8 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 CHECKED_LINE
 
 ### Fixed
-- **A settings file never holds the standard settings in place of yours.** While your settings couldn't be read, "Back up settings" wrote the ones that count meanwhile, without your servers, and said it had worked. The same could happen when Android ended PrintCtrl while you picked the file. Now PrintCtrl waits until everything has been read, and saves nothing and says so when your settings or your servers can't be.
+- **A settings file never holds the standard settings in place of yours.** While your settings couldn't be read, "Back up settings" wrote the ones that count meanwhile, without your servers, and said it had worked. Now it saves nothing and says so when your settings or your servers can't be read.
+- **"Back up settings" and "Restore settings" also work when Android ends PrintCtrl while you pick the file.** Before, PrintCtrl came back on its first page, and the settings file stayed empty without a word. Now it comes back on the page you were on, also in other places.
 
 ### Security
 - The names of your printers, kept for notifications, are encrypted as soon as PrintCtrl starts if an old version had saved them unencrypted. Before, that waited until the printers had loaded again.

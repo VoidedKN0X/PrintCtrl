@@ -99,7 +99,9 @@ fun AppRoot() {
                     if (s.spoolman != null || s.bambuddy != null) add(Tab.SPOOLS)
                 }
                 // A server added or removed changes the tabs; start fresh with the new set.
-                key(tabs) { MainScaffold(tabs) }
+                // By name: the key of an enum entry is another one each time the app starts, and then the open page is lost when
+                // Android ended PrintCtrl meanwhile, with what a file page brings back to it.
+                key(tabs.joinToString { it.name }) { MainScaffold(tabs) }
             }
         }
     }
