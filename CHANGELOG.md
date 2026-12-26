@@ -22,6 +22,7 @@ CHECKED_LINE
 - "Not known if it was done" now comes first in the message after a change without an answer, so that it isn't cut off.
 - After a wrong PIN, some of the keys you had pressed lost their background.
 - When your settings can't be read, saving them to a file says so and leaves no empty file behind.
+- With large text, long texts in the settings are no longer cut off with dots.
 
 ## v1.20.5 (2026-12-26)
 
