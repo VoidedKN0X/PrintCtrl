@@ -11,6 +11,7 @@ import androidx.work.OutOfQuotaPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import com.vknxworks.printctrl.container
 import com.vknxworks.printctrl.data.settings.NotifyMode
 import kotlinx.coroutines.async
@@ -28,6 +29,11 @@ import java.util.concurrent.TimeUnit
  */
 class PollWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
+        // Before you signed in there nothing can be reached. A check that was planned once comes again after that.
+        if (CheckNetwork.asksToSignIn(applicationContext)) {
+            inputData.getString(KEY_ONCE)?.let { afterSignIn(applicationContext, it) }
+            return Result.success()
+        }
         val c = applicationContext.container
         // The stored settings: a background check often starts PrintCtrl, before the settings have been read.
         val settings = c.settings.current()
@@ -90,10 +96,12 @@ class PollWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         private const val PERIODIC = "poll"
         private const val NOW = "poll-now"
 
+        /** The name of a check that runs once, so that it can plan itself again. */
+        private const val KEY_ONCE = "once"
+
         /** Matches the background checks to the chosen notification mode. */
         fun schedule(context: Context, mode: NotifyMode) {
             val wm = WorkManager.getInstance(context)
-            val online = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
             if (mode == NotifyMode.OFF) {
                 wm.cancelUniqueWork(PERIODIC)
                 return
@@ -103,19 +111,45 @@ class PollWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
             wm.enqueueUniquePeriodicWork(
                 PERIODIC,
                 ExistingPeriodicWorkPolicy.UPDATE,
-                PeriodicWorkRequestBuilder<PollWorker>(every, TimeUnit.MINUTES).setConstraints(online).build(),
+                PeriodicWorkRequestBuilder<PollWorker>(every, TimeUnit.MINUTES).setConstraints(CheckNetwork.constraints).build(),
             )
         }
 
         /** One check as soon as possible (after a push from Bambuddy). */
         fun now(context: Context) {
-            val online = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
             WorkManager.getInstance(context).enqueueUniqueWork(
                 NOW,
                 ExistingWorkPolicy.REPLACE,
                 OneTimeWorkRequestBuilder<PollWorker>()
-                    .setConstraints(online)
+                    .setConstraints(CheckNetwork.constraints)
+                    .setInputData(workDataOf(KEY_ONCE to NOW))
                     .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                    .build(),
+            )
+        }
+
+        /** One check in [minutes], under its own [name]; a new one takes the place of the one planned before. */
+        fun later(context: Context, name: String, minutes: Long) {
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                name,
+                ExistingWorkPolicy.REPLACE,
+                OneTimeWorkRequestBuilder<PollWorker>()
+                    .setInitialDelay(minutes, TimeUnit.MINUTES)
+                    .setConstraints(CheckNetwork.constraints)
+                    .setInputData(workDataOf(KEY_ONCE to name))
+                    .build(),
+            )
+        }
+
+        /** The check [name] once more, after the one that runs now, when the phone has a network that reaches the internet. */
+        private fun afterSignIn(context: Context, name: String) {
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                name,
+                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                OneTimeWorkRequestBuilder<PollWorker>()
+                    .setInitialDelay(1, TimeUnit.MINUTES)
+                    .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                    .setInputData(workDataOf(KEY_ONCE to name))
                     .build(),
             )
         }

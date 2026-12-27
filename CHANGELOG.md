@@ -13,6 +13,7 @@ CHECKED_LINE
 
 ### Fixed
 - **The keyboard no longer covers the buttons of a dialog.** With "Adjust filament", Cancel and Remove could be behind it. Every dialog now stays above the keyboard, and its text scrolls when there is little room.
+- **Background checks also run while the internet is down.** They waited for a network that reaches the internet, so your printer at home wasn't checked just then. The other side of it: on a Wi-Fi without internet, printers you reach through the internet are now asked too. That gets no answer, and PrintCtrl doesn't report it. On a Wi-Fi with a sign-in page, such as in a hotel, no check runs until you have signed in there. The check for the end of drying follows after that, and the widget keeps what it shows.
 - When the phone's secure storage doesn't answer for a moment while you turn the lock off, the lock stays on. Before, an API key or a password could be left behind that could never be opened again. This was found by reading the code, never seen.
 - Turning the lock off is refused when the app locks at that same moment.
 - Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.

@@ -140,7 +140,7 @@ object ProgressWidget {
 class ProgressWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         runCatching { ProgressWidget.redraw(context, ids) }
-        // Also after an app update or a restart of the phone (KEEP: an existing schedule stays as it is).
+        // Also after an app update or a restart of the phone (UPDATE: an existing schedule keeps its times).
         runCatching { WidgetRefreshWorker.schedule(context) }
     }
 

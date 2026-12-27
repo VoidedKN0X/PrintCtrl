@@ -1,15 +1,11 @@
 package com.vknxworks.printctrl.notify
 
 import android.content.Context
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
 import com.vknxworks.printctrl.data.bambuddy.PrintPhase
 import com.vknxworks.printctrl.data.bambuddy.PrinterStatus
 import com.vknxworks.printctrl.data.settings.AppSettings
 import com.vknxworks.printctrl.data.settings.NotifyMode
 import com.vknxworks.printctrl.ui.components.amsUnitName
-import java.util.concurrent.TimeUnit
 
 /**
  * Tells when an AMS 2 Pro or AMS HT finishes drying. Bambuddy has no notification of its own for that,
@@ -54,14 +50,7 @@ class DryingWatch(private val context: Context) {
         // Re-planned only when the end moved noticeably, not on every update.
         if (kotlin.math.abs(planned - endAt) < 10 * 60_000L) return
         prefs.edit().putLong("plan:$printerId", endAt).apply()
-        WorkManager.getInstance(context).enqueueUniqueWork(
-            "drying-check-$printerId",
-            ExistingWorkPolicy.REPLACE,
-            OneTimeWorkRequestBuilder<PollWorker>()
-                .setInitialDelay((minutesLeft + 3).toLong(), TimeUnit.MINUTES)
-                .setConstraints(androidx.work.Constraints.Builder().setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build())
-                .build(),
-        )
+        PollWorker.later(context, "drying-check-$printerId", (minutesLeft + 3).toLong())
     }
 
     companion object {

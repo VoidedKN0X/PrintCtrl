@@ -1,15 +1,14 @@
 package com.vknxworks.printctrl.widget
 
 import android.content.Context
-import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.vknxworks.printctrl.container
 import com.vknxworks.printctrl.data.bambuddy.LivePrinter
+import com.vknxworks.printctrl.notify.CheckNetwork
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -25,6 +24,8 @@ import java.util.concurrent.TimeUnit
  */
 class WidgetRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
+        // Before you signed in there nothing can be reached: the widget keeps what it shows.
+        if (CheckNetwork.asksToSignIn(applicationContext)) return Result.success()
         val c = applicationContext.container
         val settings = c.settings.current()
         if (c.settings.safe.unreadable.value) return Result.success()
@@ -52,9 +53,9 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Coroutin
         fun schedule(context: Context) {
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 NAME,
-                ExistingPeriodicWorkPolicy.KEEP,
+                ExistingPeriodicWorkPolicy.UPDATE,
                 PeriodicWorkRequestBuilder<WidgetRefreshWorker>(30, TimeUnit.MINUTES)
-                    .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                    .setConstraints(CheckNetwork.constraints)
                     .build(),
             )
         }
