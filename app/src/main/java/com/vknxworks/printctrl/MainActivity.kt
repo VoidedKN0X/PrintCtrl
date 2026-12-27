@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl
 
+import kotlinx.coroutines.launch
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -23,14 +24,18 @@ import com.vknxworks.printctrl.ui.nav.AppRoot
 import com.vknxworks.printctrl.ui.theme.PrintCtrlTheme
 
 class MainActivity : ComponentActivity() {
+    private val newFile = com.vknxworks.printctrl.data.NewFileAsked()
+
     private val handledIntents = HandledIntents()
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        newFile.save(outState)
         handledIntents.save(outState)
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        newFile.restore(savedInstanceState)
         // Debug builds only (QA on a phone with a password manager): no autofill pop-ups over the test's fields.
         // Release builds keep the normal autofill behaviour.
         if (BuildConfig.DEBUG) window.decorView.importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
@@ -130,5 +135,23 @@ class MainActivity : ComponentActivity() {
             packageManager.resolveContentProvider(authority, PackageManager.ComponentInfoFlags.of(0))?.packageName
         }.getOrNull()
         return owner != packageName
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        newFile.opened(intent)
+        @Suppress("DEPRECATION")
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = newFile.result(data) ?: return
+        val app = applicationContext
+        container.appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            if (container.settings.saved() == null) com.vknxworks.printctrl.data.ChosenFile.deleteIfEmpty(app.contentResolver, uri)
+        }
     }
 }

@@ -23,7 +23,7 @@ CHECKED_LINE
 - The message when "Forgot PIN?" couldn't delete everything is short enough to be read whole.
 - "Not known if it was done" now comes first in the message after a change without an answer, so that it isn't cut off.
 - After a wrong PIN, some of the keys you had pressed lost their background.
-- When your settings can't be read, saving them to a file says so and leaves no empty file behind.
+- When your settings can't be read, saving them to a file leaves no empty file behind, also when Android closed the app while you chose the file.
 - With large text, long texts in the settings are no longer cut off with dots.
 
 ## v1.20.5 (2026-12-26)
