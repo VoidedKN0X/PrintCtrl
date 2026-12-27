@@ -4,7 +4,7 @@ What changed in each PrintCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v1.20.6 (2026-12-26)
+## v1.20.6 (2026-12-27)
 
 CHECKED_LINE
 
