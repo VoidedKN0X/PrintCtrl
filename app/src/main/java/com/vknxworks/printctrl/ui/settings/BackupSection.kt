@@ -81,7 +81,7 @@ fun BackupGroup() {
             val ok = runCatching {
                 val text = SettingsBackups.export(own, setup, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
                 withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } ?: throw UserMessageException(R.string.err_write_file)
+                    com.vknxworks.printctrl.data.ChosenFile.write(context.contentResolver, uri) { it.write(text.toByteArray()) }
                 }
             }.isSuccess
             Toast.makeText(context, if (ok) R.string.backup_saved else R.string.backup_save_failed, Toast.LENGTH_LONG).show()

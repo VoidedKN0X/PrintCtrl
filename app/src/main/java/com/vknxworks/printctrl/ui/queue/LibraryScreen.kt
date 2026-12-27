@@ -1,5 +1,8 @@
 package com.vknxworks.printctrl.ui.queue
 
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.filterNotNull
 import com.vknxworks.printctrl.ui.theme.pulseBackground
 import com.vknxworks.printctrl.ui.components.CtrlAlertDialog
 import com.vknxworks.printctrl.ui.components.CtrlTextField
@@ -95,6 +98,9 @@ import okio.BufferedSink
 import okio.source
 import com.vknxworks.printctrl.data.net.UserMessageException
 
+/** How long a chosen file waits for the server's sign-in to be read. */
+private const val SERVER_READ_MS = 15_000L
+
 /**
  * Bambuddy's file library: browse folders, pick a file to print, upload one from the phone, and keep
  * it tidy (folders, renaming, moving, the trash). Changes need "Manage Library" on the API key.
@@ -115,18 +121,19 @@ fun LibraryScreen() {
     var busy by remember { mutableStateOf(false) }
     var dialogError by remember { mutableStateOf<String?>(null) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        val api = client
-        if (uri != null && api != null) {
-            uploading = true
-            uploadError = null
-            val target = folderId
-            scope.launch {
-                // Straight into the folder that's open.
-                runCatching { uploadFromPhone(context, api, uri, target) }
-                    .onSuccess { nav.navigate(SendRoute(it.id)) }
-                    .onFailure { uploadError = it.friendlyMessage(context) }
-                uploading = false
-            }
+        if (uri == null) return@rememberLauncherForActivityResult
+        uploading = true
+        uploadError = null
+        val target = folderId
+        scope.launch {
+            // Android can end PrintCtrl behind the file page: then the server is there a moment later.
+            val api = client ?: withTimeoutOrNull(SERVER_READ_MS) { c.bambuddy.filterNotNull().first() }
+            // Straight into the folder that's open.
+            if (api == null) uploadError = context.getString(R.string.err_bambuddy_not_connected)
+            else runCatching { uploadFromPhone(context, api, uri, target) }
+                .onSuccess { nav.navigate(SendRoute(it.id)) }
+                .onFailure { uploadError = it.friendlyMessage(context) }
+            uploading = false
         }
     }
 
