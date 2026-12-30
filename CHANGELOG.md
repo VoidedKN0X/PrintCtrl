@@ -4,6 +4,17 @@ What changed in each PrintCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.7 (2026-12-30)
+
+Not checked on a phone yet.
+
+### Fixed
+- **Turning the app lock off can't lose an API key or a password any more.** If a server was saved in the moment the lock went off, its key could be saved with the lock's key, which is deleted right after; you would have had to type it again. Found by reading the code; nobody has seen it happen.
+- **Questions can be read to their end with the phone on its side.** The questions about stopping a print, unloading filament and others lost their last lines there, with no way to scroll. Now they are wider and scroll, title and all; the same with large text.
+- With large text, buttons that don't fit beside each other go below each other, and "Allow" on the Notifications page stands under its text, which was cut off.
+- With large text, more of these is shown before it's cut off: page titles, headings, long buttons and the tabs of the projects list.
+- Searching the filament catalogue again before the first search was done could show an error for a moment.
+
 ## v1.20.6 (2026-12-27)
 
 Checked before this release was published, with test builds shrunk like the released ones, a made-up Bambuddy server and printers on a computer, and without a crash. **On a Samsung Galaxy S9:** updating from 1.20.5 with the app lock on, where the PIN and the sign-in stayed; "Adjust filament" with the keyboard open, whose buttons stayed in view, and the message after a change that got no answer; the PIN page with the phone on its side, in Dutch and German with large text; Cancel and Back tapped while the PIN was being saved; the lock turned off and on again with a restart after each; turning on the fingerprint, which asked for the PIN first and stayed off after a wrong PIN, Back and Cancel, with a stand-in for the finger; the main pages in the light theme and with large and the largest text, and the first page in Dutch, German and French. A background check also reached the server on a normal Wi-Fi. With PrintCtrl closed by Android while a file was being chosen: the file for the library arrived once and whole in its folder, after the PIN; the settings were saved whole, also over an earlier, longer file; and when they couldn't be read, no new file was left and an earlier one stayed as it was. **On an Android emulator:** a file sent into a folder of the library without closing PrintCtrl; background checks on a network without internet, and one behind a sign-in page, where the check ran after signing in; and the widget's checks after the update from 1.20.5. **Not tried:** a real printer, a real Bambuddy or Spoolman server, and a real finger.
