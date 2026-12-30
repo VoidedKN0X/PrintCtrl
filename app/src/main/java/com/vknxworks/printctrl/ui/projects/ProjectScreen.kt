@@ -365,8 +365,8 @@ private fun ProjectContent(d: ProjectData, api: BambuddyClient) {
 @Composable
 private fun ProgressRow(title: String, value: String, percent: Int, color: Color) {
     Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
-        Row {
-            Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
             Text("$value  ·  $percent%", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         CtrlProgressBar(

@@ -128,7 +128,7 @@ val LocalBottomClearance = compositionLocalOf { 0.dp }
 /** Mono section label in capitals: "TEMPERATURES", "PRIVACY". */
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted) {
-    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = if (LocalDensity.current.fontScale >= 1.3f) 3 else 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** Mono status word with the 8 dp square dot after it, as at the end of a list row. */
@@ -220,7 +220,9 @@ fun CtrlSubBar(
             title,
             style = MaterialTheme.typography.titleLarge,
             color = CtrlColors.OnSurface,
-            maxLines = 1,
+            // With large text a title of several words may take two lines; one long word gets smaller letters instead of a break in the middle.
+            maxLines = if (' ' in title && androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) 2 else 1,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.titleLarge.fontSize, stepSize = 1.sp),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )

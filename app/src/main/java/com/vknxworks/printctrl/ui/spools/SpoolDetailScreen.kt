@@ -58,6 +58,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.printctrl.R
 import com.vknxworks.printctrl.container
@@ -369,10 +370,10 @@ private fun AdjustDialog(onDismiss: () -> Unit, onConfirm: (Double) -> Unit) {
                 Text(stringResource(R.string.adjust_body))
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     SegmentedButton(selected = !giveBack, onClick = { giveBack = false }, shape = SegmentedButtonDefaults.itemShape(0, 2, baseShape = CtrlShapes.Control)) {
-                        Text(stringResource(R.string.adjust_remove))
+                        Text(stringResource(R.string.adjust_remove), autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = 14.sp, stepSize = 1.sp), maxLines = 1)
                     }
                     SegmentedButton(selected = giveBack, onClick = { giveBack = true }, shape = SegmentedButtonDefaults.itemShape(1, 2, baseShape = CtrlShapes.Control)) {
-                        Text(stringResource(R.string.adjust_add))
+                        Text(stringResource(R.string.adjust_add), autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = 14.sp, stepSize = 1.sp), maxLines = 1)
                     }
                 }
                 CtrlTextField(

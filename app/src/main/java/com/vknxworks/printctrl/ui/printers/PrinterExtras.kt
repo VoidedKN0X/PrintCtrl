@@ -248,7 +248,7 @@ fun MotionGroup(printerId: Int, act: (suspend BambuddyClient.() -> Unit) -> Unit
                 FilledTonalButton(shape = CtrlShapes.Control, onClick = { act { jogBed(printerId, -step) } }) { Text(stringResource(R.string.bed_up)) }
                 FilledTonalButton(shape = CtrlShapes.Control, onClick = { act { jogBed(printerId, step) } }) { Text(stringResource(R.string.bed_down)) }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledTonalButton(shape = CtrlShapes.Control, onClick = { confirmHome = true }) { Text(stringResource(R.string.home_axes)) }
                 FilledTonalButton(shape = CtrlShapes.Control, onClick = { act { jogExtruder(printerId, step.coerceAtMost(50.0)) } }) { Text(stringResource(R.string.extrude)) }
                 FilledTonalButton(shape = CtrlShapes.Control, onClick = { act { jogExtruder(printerId, -step.coerceAtMost(50.0)) } }) { Text(stringResource(R.string.retract)) }

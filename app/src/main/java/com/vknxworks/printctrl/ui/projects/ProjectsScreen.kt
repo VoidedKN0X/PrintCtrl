@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.printctrl.R
 import com.vknxworks.printctrl.container
@@ -110,13 +111,16 @@ private fun ProjectList(api: BambuddyClient) {
     val filter = ProjectFilter.entries[filterIndex]
 
     Column(Modifier.readableWidth().fillMaxSize()) {
+        // Without the check mark the longest word fits beside the others with large text.
+        val largeText = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp)) {
             ProjectFilter.entries.forEachIndexed { i, f ->
                 SegmentedButton(
                     selected = i == filterIndex,
                     onClick = { filterIndex = i },
                     shape = SegmentedButtonDefaults.itemShape(i, ProjectFilter.entries.size, baseShape = CtrlShapes.Control),
-                ) { Text(stringResource(f.label), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    icon = { if (!largeText) SegmentedButtonDefaults.Icon(i == filterIndex) },
+                ) { Text(stringResource(f.label), maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 5.sp, maxFontSize = 14.sp, stepSize = 1.sp)) }
             }
         }
         when (val s = loader.state) {
