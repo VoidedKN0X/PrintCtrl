@@ -102,6 +102,22 @@ data class ServerConfig(
      */
     fun resealed(seal: Boolean, texts: SavedTexts = SavedSecrets.texts): ServerConfig =
         copy(apiKey = texts.again(apiKey, seal), password = texts.again(password, seal))
+
+    /**
+     * This server as it is saved now. Its secrets were written a moment ago, sealed as things were then. With the lock off
+     * or going off since ([seal] is false) its key goes, so they are saved without it; when the key is gone already they
+     * can't be opened any more, and this throws, so that what was saved before stays. Locked just now: sealed, as they are.
+     */
+    fun toSave(seal: Boolean, texts: SavedTexts = SavedSecrets.texts): ServerConfig {
+        if (seal) return this
+        val now = try {
+            resealed(false, texts)
+        } catch (e: LockedException) {
+            return this
+        }
+        listOfNotNull(now.apiKey, now.password).forEach { (texts.read(it) as? Secret.Unreadable)?.let { r -> throw SecretNotReadable(r.busy) } }
+        return now
+    }
 }
 
 class SecretNeededAgain(val host: String) : IOException()
@@ -175,15 +191,7 @@ class ServerStore(private val safe: SafePrefs, scope: CoroutineScope) {
     }
 
     suspend fun save(kind: ServerKind, config: ServerConfig?) {
-        safe.save {
-            // Sealed a moment ago, and the lock is off or going off since: its key goes, so it is saved without it.
-            val now = if (config == null || sealed(it)) config else try {
-                config.resealed(false)
-            } catch (e: LockedException) {
-                config
-            }
-            it.putServer(kind, now, System.currentTimeMillis())
-        }
+        safe.save { it.putServer(kind, config?.toSave(sealed(it)), System.currentTimeMillis()) }
     }
 
     /**

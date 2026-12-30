@@ -63,6 +63,7 @@ import com.vknxworks.printctrl.AppContainer
 import com.vknxworks.printctrl.R
 import com.vknxworks.printctrl.container
 import com.vknxworks.printctrl.data.auth.SavedSecrets
+import com.vknxworks.printctrl.data.auth.StorageBusyException
 import com.vknxworks.printctrl.data.bambuddy.BambuddyClient
 import com.vknxworks.printctrl.data.net.CleartextPolicy
 import com.vknxworks.printctrl.data.net.Tls
@@ -473,7 +474,12 @@ private fun normalize(text: String): HttpUrl? {
 }
 
 private fun message(context: Context, e: Throwable): String =
-    if (e is NeedsKeyException) context.getString(R.string.setup_needs_key) else e.friendlyMessage(context)
+    when (e) {
+        is NeedsKeyException -> context.getString(R.string.setup_needs_key)
+        // The app lock went off while this was being saved, or the secure storage didn't answer.
+        is SecretNotReadable, is StorageBusyException -> context.getString(R.string.setup_not_saved)
+        else -> e.friendlyMessage(context)
+    }
 
 /** Talks to one address the way the app will; returns a short line about what answered. */
 private suspend fun test(

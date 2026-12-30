@@ -71,6 +71,24 @@ class ServerConfigTest {
         assertEquals(SavedLogin(), two.login(ServerKind.BAMBUDDY, texts = texts))
     }
 
+    @Test fun aServerSavedWhileTheLockGoesOff() {
+        val sealed = two.copy(apiKey = "new:<k1", username = "alice", password = "new:<p1")
+        // The lock stays on: as it was written.
+        assertEquals(sealed, sealed.toSave(seal = true, texts))
+        // Going off, its key still there: saved without the seal.
+        assertEquals(sealed.copy(apiKey = "new:k1", password = "new:p1"), sealed.toSave(seal = false, texts))
+        // Locked at that moment: sealed, for the next unlock.
+        lock.isOpen = false
+        assertEquals(sealed, sealed.toSave(seal = false, texts))
+        // Off, and the key gone: not saved, and said.
+        lock.isOn = false
+        assertThrows(SecretNotReadable::class.java) { sealed.toSave(seal = false, texts) }
+        assertThrows(SecretNotReadable::class.java) { sealed.copy(apiKey = null).toSave(seal = false, texts) }
+        // Nothing sealed in it: saved as always.
+        assertEquals(two.copy(apiKey = "new:k1"), two.copy(apiKey = "new:k1").toSave(seal = false, texts))
+        assertEquals(two, two.toSave(seal = false, texts))
+    }
+
     @Test fun aLoginThatCantBeOpenedIsNotNoLogin() {
         box.failing = 1
         assertEquals(SavedLogin(lost = true, busy = true), saved.login(ServerKind.BAMBUDDY, texts = texts))
