@@ -155,7 +155,7 @@ private fun Catalogue(api: SpoolmanClient, onPick: (Filament) -> Unit) {
         delay(400)
         runCatching { api.searchCatalogue(query.trim()) }
             .onSuccess { results = it; error = null }
-            .onFailure { error = it.friendlyMessage(context) }
+            .onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it; error = it.friendlyMessage(context) }
     }
     Column(Modifier.fillMaxSize()) {
         CtrlTextField(

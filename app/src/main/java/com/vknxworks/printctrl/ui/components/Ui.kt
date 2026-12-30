@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -146,8 +147,11 @@ fun GroupRow(
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
     showChevron: Boolean = false,
     onClick: (() -> Unit)? = null,
+    wordButton: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    // A button with a word stands under the texts from 1.3 on: beside them it leaves the texts too little room.
+    val below = wordButton && trailing != null && LocalDensity.current.fontScale >= 1.3f
     Row(
         Modifier
             .fillMaxWidth()
@@ -175,11 +179,12 @@ fun GroupRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            if (below) trailing?.invoke()
         }
-        if (trailing != null) {
+        if (trailing != null && !below) {
             Spacer(Modifier.width(12.dp))
             trailing()
-        } else if (showChevron) {
+        } else if (showChevron && !below) {
             Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

@@ -115,6 +115,7 @@ fun NotificationsScreen() {
                         iconTint = MaterialTheme.colorScheme.error,
                         onClick = { access.request() },
                         trailing = { TextButton(onClick = { access.request() }) { Text(stringResource(R.string.allow)) } },
+                        wordButton = true,
                     )
                 }
             }
