@@ -1,13 +1,16 @@
 package com.vknxworks.printctrl.data.servers
 
 import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.vknxworks.printctrl.data.auth.LockedException
 import com.vknxworks.printctrl.data.auth.SavedSecrets
 import com.vknxworks.printctrl.data.auth.SavedTexts
 import com.vknxworks.printctrl.data.auth.Secret
 import com.vknxworks.printctrl.data.net.CleartextPolicy
 import com.vknxworks.printctrl.data.settings.SafePrefs
 import com.vknxworks.printctrl.data.settings.save
+import com.vknxworks.printctrl.data.settings.SettingsRepository.Companion.toSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -172,18 +175,35 @@ class ServerStore(private val safe: SafePrefs, scope: CoroutineScope) {
     }
 
     suspend fun save(kind: ServerKind, config: ServerConfig?) {
-        safe.save { it.putServer(kind, config, System.currentTimeMillis()) }
+        safe.save {
+            // Sealed a moment ago, and the lock is off or going off since: its key goes, so it is saved without it.
+            val now = if (config == null || sealed(it)) config else try {
+                config.resealed(false)
+            } catch (e: LockedException) {
+                config
+            }
+            it.putServer(kind, now, System.currentTimeMillis())
+        }
     }
+
+    /**
+     * Whether secrets saved now are sealed with the app lock: it is on and stays on, and nothing in the background
+     * (notifications, the progress notification) has to talk to the servers while PrintCtrl is locked. The settings are
+     * read from the same [prefs] that are being changed.
+     */
+    private fun sealed(prefs: Preferences): Boolean =
+        SavedSecrets.sealNow { SavedSecrets.vault?.enabled == true && !prefs.toSettings().backgroundUse }
 
     /** Whether any saved secret is sealed with the app lock, so it can't be read while locked. */
     fun anySealed(): Boolean = setup.value?.let { s -> listOfNotNull(s.bambuddy, s.spoolman).any { it.anySealed } } == true
 
     /**
-     * Seals or unseals every saved secret to match [seal]. All or nothing: throws, with nothing changed, when one can't be
+     * Seals or unseals every saved secret as [sealed] says once it is this one's turn. All or nothing: throws, with nothing changed, when one can't be
      * written the other way now. One that can't be opened any more stays as it is.
      */
-    suspend fun applySealing(seal: Boolean) {
+    suspend fun applySealing() {
         safe.edit { prefs ->
+            val seal = sealed(prefs)
             val current = decode(prefs[key]) ?: return@edit
             val next = ServerSetup(bambuddy = current.bambuddy?.resealed(seal), spoolman = current.spoolman?.resealed(seal))
             if (next != current) prefs[key] = StoreJson.encodeToString(ServerSetup.serializer(), next)

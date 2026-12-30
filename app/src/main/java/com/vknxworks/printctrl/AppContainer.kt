@@ -175,12 +175,6 @@ class AppContainer(val context: Context) {
         }
     }
 
-    /**
-     * Whether the secrets should be sealed with the app PIN: the lock is on and nothing in the background
-     * (notifications, the progress notification) has to talk to the servers while PrintCtrl is locked.
-     */
-    private suspend fun shouldSeal(): Boolean = vault.enabled && !settings.current().backgroundUse
-
     /** Background work can't read the API key or proxy login right now: they're sealed and PrintCtrl is locked. */
     suspend fun backgroundBlocked(): Boolean {
         if (!vault.enabled || vault.isOpen) return false
@@ -207,7 +201,7 @@ class AppContainer(val context: Context) {
         AppLock.markUnlocked()
         withContext(Dispatchers.Default) { vault.setUp(pin) }
         // The PIN counts from here on; what fails now is done at the next unlock.
-        runCatching { servers.applySealing(shouldSeal()) }
+        runCatching { servers.applySealing() }
     }
 
     /**
@@ -223,7 +217,7 @@ class AppContainer(val context: Context) {
     /** Turns the app lock off (after the PIN was confirmed): secrets go back to Keystore-only encryption. Throws, still on, when they can't. */
     suspend fun disableLock() {
         // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
-        vault.turnOff(sealAgain = { withContext(NonCancellable) { runCatching { servers.applySealing(shouldSeal()) } } }) { servers.applySealing(false) }
+        SavedSecrets.sealNow.turnOff(vault, sealAgain = { withContext(NonCancellable) { runCatching { servers.applySealing() } } }) { servers.applySealing() }
     }
 
     /**
@@ -281,7 +275,7 @@ class AppContainer(val context: Context) {
         AppLock.markUnlocked()
         if (servers.anySealed()) connections.rebuild()
         // Notifications may have been turned on or off since the secrets were last sealed.
-        appScope.launch { runCatching { servers.applySealing(shouldSeal()) } }
+        appScope.launch { runCatching { servers.applySealing() } }
     }
 
     /** Every printer update feeds the notifications. */
@@ -312,12 +306,12 @@ class AppContainer(val context: Context) {
         AppLock.onLocked = { onLocked() }
         appScope.launch(Dispatchers.IO) { runCatching { KnownPrinters.sealOld(context) } }
         // Without the lock's seal nothing else moves the secrets to a new Keystore key, while the old one still works.
-        if (!vault.enabled) appScope.launch(Dispatchers.IO) { runCatching { servers.applySealing(false) } }
+        if (!vault.enabled) appScope.launch(Dispatchers.IO) { runCatching { servers.applySealing() } }
         // Turning notifications or the progress notification on unseals the secrets (they sign in while
         // PrintCtrl is locked), and turning both off seals them again. Only possible while unlocked.
         appScope.launch {
             settings.settings.map { it.backgroundUse }.distinctUntilChanged().drop(1).collect {
-                if (vault.isOpen) runCatching { servers.applySealing(shouldSeal()) }
+                if (vault.isOpen) runCatching { servers.applySealing() }
             }
         }
         Notifier.createChannels(context)
