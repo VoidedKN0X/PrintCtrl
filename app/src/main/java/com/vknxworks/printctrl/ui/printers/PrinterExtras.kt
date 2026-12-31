@@ -292,7 +292,7 @@ fun SlotSheet(
     var confirmLoad by remember { mutableStateOf(false) }
     var confirmUnload by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainer, shape = CtrlShapes.SheetTop) {
-        Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
             linkedSpool?.let { GroupRow(stringResource(R.string.slot_spool), it, Icons.Outlined.Inventory2) }
             if (onAssign != null) {
