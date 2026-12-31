@@ -4,6 +4,15 @@ What changed in each PrintCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.8 (2026-12-31)
+
+Not checked on a phone yet.
+
+### Fixed
+- When you add a spool to Bambuddy's inventory, a field low on the page no longer ends up behind the keyboard.
+- With the phone on its side and the keyboard open, a question with a field to type in shows the field, and its buttons can be scrolled to. In 1.20.7 the buttons took its room, for example when you edit a spool.
+- Spools from Spoolman: the button for the order says "By material", so that it can't be taken for the filter "Material" beside it.
+
 ## v1.20.7 (2026-12-31)
 
 Checked before this release was published, with a made-up Bambuddy server, a made-up Spoolman and printers on a computer, and without a crash of PrintCtrl.
