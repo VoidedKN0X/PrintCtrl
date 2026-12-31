@@ -9,6 +9,9 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 Not checked on a phone yet.
 
 ### Fixed
+- **A temperature typed with a point isn't ten times as high any more.** The field for the nozzle or the bed left out every sign that isn't a digit, so 21.5 became 215. It now shows what you type, marks what isn't a whole number in the range, and sets nothing until it is.
+- A weight, density, diameter or price that can't be read is marked. When you added a filament or a spool to Spoolman, a weight like that was left out without a word.
+- Changing a spool in Bambuddy's inventory no longer rounds its price to two decimals when you didn't touch the price.
 - When you add a spool to Bambuddy's inventory, a field low on the page no longer ends up behind the keyboard.
 - With the phone on its side and the keyboard open, a question with a field to type in shows the field, and its buttons can be scrolled to. In 1.20.7 the buttons took its room, for example when you edit a spool.
 - Spools from Spoolman: the button for the order says "By material", so that it can't be taken for the filter "Material" beside it.
