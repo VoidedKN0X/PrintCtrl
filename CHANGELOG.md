@@ -12,6 +12,7 @@ Not checked on a phone yet.
 - **Turning the app lock off can't lose an API key or a password any more.** If a server was saved in the moment the lock went off, its key could be saved with the lock's key, which is deleted right after; you would have had to type it again. Found by reading the code; nobody has seen it happen.
 - **Questions can be read to their end with the phone on its side.** The questions about stopping a print, unloading filament and others lost their last lines there, with no way to scroll. Now they are wider and scroll, title and all; the same with large text.
 - **With the phone on its side, the archive and the spools have room again.** The title, the search field and the filters stood still above the list there; with large text almost nothing of the list was left. Now they scroll away with it.
+- **On its side, the panels for a filament slot, a queued print and choosing a slot can be scrolled.** Their last buttons, such as "Remove from the queue", could be below the edge of the screen.
 - With large text, buttons that don't fit beside each other go below each other, and "Allow" on the Notifications page stands under its text, which was cut off.
 - With large text, more of these is shown before it's cut off: page titles, headings, long buttons and the tabs of the projects list.
 - Searching the filament catalogue again before the first search was done could show an error for a moment.
