@@ -6,7 +6,13 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v1.20.7 (2026-12-31)
 
-Not checked on a phone yet.
+Checked before this release was published, with a made-up Bambuddy server, a made-up Spoolman and printers on a computer, and without a crash of PrintCtrl.
+
+**On a Samsung Galaxy S9**, with test builds shrunk like the released one: the update from 1.20.6 with the app lock on, where the PIN and the server were kept; a wrong PIN; the lock off and on again, with a restart after each; the server saved again with the lock on; and the PIN page on its side, also in German and Dutch with large text. The main pages with normal and the largest text, dark, and with the largest text also light. The question about stopping a print, upright and on its side; Cancel sent nothing. On its side, with normal and the largest text: 80 prints and the spools scrolled to the last one and searched, and the panels for a filament slot, a queued print and a slot choice, each with its last button tapped. "Allow" on the Notifications page with the largest text, which opened Android's page.
+
+**On an Android emulator:** the pages with their sheets and questions, with the largest text in German, upright and on its side, and in French upright; and a wrong PIN with the phone on its side.
+
+**Not tried:** a server saved in the very moment the lock goes off (a unit test covers it), a real printer, a real Bambuddy or Spoolman server, and a real fingerprint.
 
 ### Fixed
 - **Turning the app lock off can't lose an API key or a password any more.** If a server was saved in the moment the lock went off, its key could be saved with the lock's key, which is deleted right after; you would have had to type it again. Found by reading the code; nobody has seen it happen.
