@@ -6,7 +6,13 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v1.20.8 (2026-12-31)
 
-Not checked on a phone yet.
+Checked before this release was published, with a made-up Bambuddy server and a made-up Spoolman on a computer, and without a crash of PrintCtrl.
+
+**On a Samsung Galaxy S9**, with test builds shrunk like the released one: the update from 1.20.7 with the app lock on, where the PIN and the server were kept, also after a restart; the lock off and on again, and the PIN page on its side, also in German and Dutch with large text. The number fields: 21.5 for the nozzle and 6.5 for the bed were marked and nothing was sent, 215 and 65 were; a price of 12,75; a filament and a spool added to Spoolman, where a weight of 1.0.5 was marked and 750,5 and 850,5 arrived. Weighing and editing a spool with the phone on its side and the keyboard open, in English and in German with the largest text.
+
+**On an Android emulator:** the same number fields and questions, the last field when you add a spool to Bambuddy's inventory, upright and on its side, and the search fields of the archive and the spools.
+
+**Not tried:** a real printer, a real Bambuddy or Spoolman server, and a real fingerprint. The other questions with a field have the same new form; they weren't each opened again.
 
 ### Fixed
 - **A temperature typed with a point isn't ten times as high any more.** The field for the nozzle or the bed left out every sign that isn't a digit, so 21.5 became 215. It now shows what you type, marks what isn't a whole number in the range, and sets nothing until it is.
