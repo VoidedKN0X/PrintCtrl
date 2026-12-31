@@ -479,7 +479,7 @@
     <string name="spools_no_match">No spools match</string>
     <string name="spools_no_match_body">Try another search or filter.</string>
     <string name="show_archived">Archived</string>
-    <string name="sort_material">Material</string>
+    <string name="sort_material">By material</string>
     <string name="sort_least_left">Least left</string>
     <string name="sort_most_left">Most left</string>
     <string name="sort_recent">Recently used</string>

@@ -481,7 +481,7 @@
     <string name="spools_no_match">Aucune bobine ne correspond</string>
     <string name="spools_no_match_body">Essayez une autre recherche ou un autre filtre.</string>
     <string name="show_archived">Archivées</string>
-    <string name="sort_material">Matériau</string>
+    <string name="sort_material">Par matériau</string>
     <string name="sort_least_left">Le moins restant</string>
     <string name="sort_most_left">Le plus restant</string>
     <string name="sort_recent">Utilisées récemment</string>

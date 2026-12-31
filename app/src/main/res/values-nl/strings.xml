@@ -407,7 +407,7 @@
     <string name="spools_no_match">Geen spoelen komen overeen</string>
     <string name="spools_no_match_body">Probeer een andere zoekopdracht of filter.</string>
     <string name="show_archived">Gearchiveerd</string>
-    <string name="sort_material">Materiaal</string>
+    <string name="sort_material">Op materiaal</string>
     <string name="sort_least_left">Minst over</string>
     <string name="sort_most_left">Meest over</string>
     <string name="sort_recent">Recent gebruikt</string>

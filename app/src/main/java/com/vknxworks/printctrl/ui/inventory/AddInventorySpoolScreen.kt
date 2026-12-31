@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -85,7 +86,7 @@ fun AddInventorySpoolScreen() {
         topBar = { ScreenTopBar(stringResource(R.string.add_spool)) },
     ) { padding ->
         Column(
-            Modifier.padding(padding).readableWidth().fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Gutter, vertical = 8.dp),
+            Modifier.padding(padding).readableWidth().fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = Gutter, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             val words = KeyboardOptions(capitalization = KeyboardCapitalization.Words)

@@ -481,7 +481,7 @@
     <string name="spools_no_match">Keine passenden Spulen</string>
     <string name="spools_no_match_body">Versuch eine andere Suche oder einen anderen Filter.</string>
     <string name="show_archived">Archiviert</string>
-    <string name="sort_material">Material</string>
+    <string name="sort_material">Nach Material</string>
     <string name="sort_least_left">Am wenigsten übrig</string>
     <string name="sort_most_left">Am meisten übrig</string>
     <string name="sort_recent">Zuletzt verwendet</string>
