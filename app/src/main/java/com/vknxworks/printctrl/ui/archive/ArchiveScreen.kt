@@ -85,6 +85,7 @@ import com.vknxworks.printctrl.ui.components.rememberPagedLoader
 import com.vknxworks.printctrl.ui.nav.ArchiveDetailRoute
 import com.vknxworks.printctrl.ui.nav.LocalNavigator
 import com.vknxworks.printctrl.ui.theme.Gutter
+import com.vknxworks.printctrl.ui.components.aboveKeyboard
 import com.vknxworks.printctrl.ui.components.lowWindow
 import com.vknxworks.printctrl.ui.components.readableWidth
 import kotlinx.coroutines.async
@@ -239,7 +240,7 @@ private fun History(
     val side = if (head == null) Gutter else 0.dp
     PullToRefreshBox(isRefreshing = list.refreshing, onRefresh = { list.refresh() }, modifier = Modifier.fillMaxSize()) {
         LazyColumn(
-            Modifier.readableWidth().fillMaxSize(),
+            Modifier.readableWidth().fillMaxSize().aboveKeyboard(head != null),
             state = tabList,
             contentPadding = PaddingValues(start = side, end = side, top = if (head == null) 8.dp else 0.dp, bottom = 24.dp + LocalBottomClearance.current),
             verticalArrangement = Arrangement.spacedBy(10.dp),

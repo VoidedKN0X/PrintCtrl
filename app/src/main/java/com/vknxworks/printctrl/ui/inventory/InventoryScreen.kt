@@ -80,6 +80,7 @@ import com.vknxworks.printctrl.ui.nav.LocalNavigator
 import com.vknxworks.printctrl.ui.nav.ServerSetupRoute
 import com.vknxworks.printctrl.ui.spools.Swatch
 import com.vknxworks.printctrl.ui.theme.Gutter
+import com.vknxworks.printctrl.ui.components.aboveKeyboard
 import com.vknxworks.printctrl.ui.components.lowWindow
 import com.vknxworks.printctrl.ui.components.readableWidth
 import kotlin.math.roundToInt
@@ -196,7 +197,7 @@ private fun InventoryBrowser(
                     message()
                 } else {
                     LazyColumn(
-                        Modifier.fillMaxSize(),
+                        Modifier.fillMaxSize().aboveKeyboard(head != null),
                         state = tabList,
                         contentPadding = PaddingValues(start = side, end = side, top = if (head == null) 4.dp else 0.dp, bottom = 24.dp + LocalBottomClearance.current),
                         verticalArrangement = Arrangement.spacedBy(10.dp),

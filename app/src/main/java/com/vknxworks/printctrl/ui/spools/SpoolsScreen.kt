@@ -89,6 +89,7 @@ import com.vknxworks.printctrl.ui.nav.LocalNavigator
 import com.vknxworks.printctrl.ui.nav.ScanRoute
 import com.vknxworks.printctrl.ui.nav.SpoolRoute
 import com.vknxworks.printctrl.ui.theme.Gutter
+import com.vknxworks.printctrl.ui.components.aboveKeyboard
 import com.vknxworks.printctrl.ui.components.lowWindow
 import com.vknxworks.printctrl.ui.components.readableWidth
 import kotlinx.coroutines.delay
@@ -227,7 +228,7 @@ private fun SpoolBrowser(
         } else {
             PullToRefreshBox(isRefreshing = list.refreshing, onRefresh = { list.refresh() }, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
-                    Modifier.fillMaxSize(),
+                    Modifier.fillMaxSize().aboveKeyboard(head != null),
                     state = tabList,
                     contentPadding = PaddingValues(start = side, end = side, top = if (head == null) 4.dp else 0.dp, bottom = 24.dp + LocalBottomClearance.current),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
