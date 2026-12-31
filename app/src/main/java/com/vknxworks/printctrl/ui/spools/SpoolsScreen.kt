@@ -89,6 +89,7 @@ import com.vknxworks.printctrl.ui.nav.LocalNavigator
 import com.vknxworks.printctrl.ui.nav.ScanRoute
 import com.vknxworks.printctrl.ui.nav.SpoolRoute
 import com.vknxworks.printctrl.ui.theme.Gutter
+import com.vknxworks.printctrl.ui.components.lowWindow
 import com.vknxworks.printctrl.ui.components.readableWidth
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -109,22 +110,31 @@ fun SpoolsScreen() {
     val nav = LocalNavigator.current
     val client by c.spoolman.collectAsStateWithLifecycle()
 
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    val low = lowWindow()
+    val head: @Composable () -> Unit = {
         TabTitle(stringResource(R.string.tab_spools), label = stringResource(R.string.spoolman), trailing = {
             IconButton(onClick = { nav.navigate(ScanRoute) }) { Icon(Icons.Outlined.QrCodeScanner, stringResource(R.string.scan_label)) }
             IconButton(onClick = { nav.navigate(FilamentsRoute) }, enabled = client != null) { Icon(Icons.Outlined.Category, stringResource(R.string.filaments_title)) }
             IconButton(onClick = { nav.navigate(AddSpoolRoute) }, enabled = client != null) { Icon(Icons.Outlined.Add, stringResource(R.string.add_spool)) }
         })
+    }
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
         val api = client
+        val inList = low && api != null
+        if (!inList) head()
         when {
-            api != null -> SpoolBrowser(api)
+            api != null -> SpoolBrowser(api, head.takeIf { inList })
             else -> LoadingView()
         }
     }
 }
 
 @Composable
-private fun SpoolBrowser(api: SpoolmanClient) {
+private fun SpoolBrowser(
+    api: SpoolmanClient,
+    // Low window: what stands above the search field, which scrolls away with the list there.
+    head: (@Composable () -> Unit)?,
+) {
     // Tapping this tab while it's showing brings the list back to the top.
     val tabList = rememberLazyListState()
     com.vknxworks.printctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.printctrl.ui.nav.SpoolsRoute, tabList)
@@ -175,7 +185,7 @@ private fun SpoolBrowser(api: SpoolmanClient) {
         onStopOrDispose { ws.cancel(); away = true }
     }
 
-    Column(Modifier.readableWidth().fillMaxSize()) {
+    val search: @Composable () -> Unit = {
         CtrlTextField(
             query, { query = it },
             placeholder = { Text(stringResource(R.string.spools_search)) },
@@ -195,31 +205,54 @@ private fun SpoolBrowser(api: SpoolmanClient) {
 
         // Can't reach Spoolman and a second address is saved: offer it (never switched automatically).
         if (list.error != null) SwitchAddressBar(ServerKind.SPOOLMAN, Modifier.padding(bottom = 8.dp))
+    }
+    val message: @Composable () -> Unit = {
         when {
-            list.items.isEmpty() && list.error != null -> ErrorView(list.error!!.friendlyMessage(context)) { list.refresh() }
-            list.items.isEmpty() && list.endReached -> MessageView(
+            list.error != null -> ErrorView(list.error!!.friendlyMessage(context)) { list.refresh() }
+            list.endReached -> MessageView(
                 Icons.Outlined.Inventory2,
                 stringResource(if (applied.isEmpty() && material == null && location == null) R.string.spools_empty else R.string.spools_no_match),
                 stringResource(if (applied.isEmpty() && material == null && location == null) R.string.spools_empty_body else R.string.spools_no_match_body),
             )
-            list.items.isEmpty() -> LoadingView()
-            else -> PullToRefreshBox(isRefreshing = list.refreshing, onRefresh = { list.refresh() }, modifier = Modifier.fillMaxSize()) {
+            else -> LoadingView()
+        }
+    }
+    // The head has its own margins, so the list has none in a low window and the rows bring theirs.
+    val side = if (head == null) Gutter else 0.dp
+
+    Column(Modifier.readableWidth().fillMaxSize()) {
+        if (head == null) search()
+        if (head == null && list.items.isEmpty()) {
+            message()
+        } else {
+            PullToRefreshBox(isRefreshing = list.refreshing, onRefresh = { list.refresh() }, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
                     Modifier.fillMaxSize(),
                     state = tabList,
-                    contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 4.dp, bottom = 24.dp + LocalBottomClearance.current),
+                    contentPadding = PaddingValues(start = side, end = side, top = if (head == null) 4.dp else 0.dp, bottom = 24.dp + LocalBottomClearance.current),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    if (head != null) {
+                        item(key = "head") {
+                            Column {
+                                head()
+                                search()
+                            }
+                        }
+                        if (list.items.isEmpty()) item(key = "message") { message() }
+                    }
                     itemsIndexed(list.items, key = { _, s -> s.id }) { i, spool ->
                         if (i >= list.items.size - 10) LaunchedEffect(list.items.size) { list.loadMore() }
-                        SpoolRow(spool, settings.lowStockGrams) { nav.navigate(SpoolRoute(spool.id)) }
+                        Box(Modifier.padding(horizontal = Gutter - side)) {
+                            SpoolRow(spool, settings.lowStockGrams) { nav.navigate(SpoolRoute(spool.id)) }
+                        }
                     }
-                    if (list.loading && !list.refreshing) {
+                    if (list.loading && !list.refreshing && list.items.isNotEmpty()) {
                         item(key = "more") {
                             Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp)) }
                         }
                     }
-                    list.error?.let { e ->
+                    list.error?.takeIf { list.items.isNotEmpty() }?.let { e ->
                         item(key = "error") {
                             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(e.friendlyMessage(context), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)

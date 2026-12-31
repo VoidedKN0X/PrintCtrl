@@ -85,6 +85,7 @@ import com.vknxworks.printctrl.ui.components.rememberPagedLoader
 import com.vknxworks.printctrl.ui.nav.ArchiveDetailRoute
 import com.vknxworks.printctrl.ui.nav.LocalNavigator
 import com.vknxworks.printctrl.ui.theme.Gutter
+import com.vknxworks.printctrl.ui.components.lowWindow
 import com.vknxworks.printctrl.ui.components.readableWidth
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -131,7 +132,8 @@ fun ArchiveScreen() {
     val client by c.bambuddy.collectAsStateWithLifecycle()
     val nav = LocalNavigator.current
     var tab by rememberSaveable { mutableStateOf(0) }
-    Column(Modifier.readableWidth().fillMaxSize().statusBarsPadding()) {
+    val low = lowWindow()
+    val head: @Composable () -> Unit = {
         TabTitle(stringResource(R.string.tab_archive), label = stringResource(R.string.bambuddy), trailing = {
             androidx.compose.material3.IconButton(onClick = { nav.navigate(com.vknxworks.printctrl.ui.nav.ReviewRoute) }, enabled = client != null) {
                 androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Outlined.Inbox, stringResource(R.string.review_title))
@@ -141,17 +143,25 @@ fun ArchiveScreen() {
             SegmentedButton(tab == 0, onClick = { tab = 0 }, shape = SegmentedButtonDefaults.itemShape(0, 2, baseShape = CtrlShapes.Control)) { Text(stringResource(R.string.archive_history)) }
             SegmentedButton(tab == 1, onClick = { tab = 1 }, shape = SegmentedButtonDefaults.itemShape(1, 2, baseShape = CtrlShapes.Control)) { Text(stringResource(R.string.archive_stats)) }
         }
+    }
+    Column(Modifier.readableWidth().fillMaxSize().statusBarsPadding()) {
         val api = client
+        val inList = low && api != null && tab == 0
+        if (!inList) head()
         when {
             api == null -> LoadingView()
-            tab == 0 -> History(api)
+            tab == 0 -> History(api, head.takeIf { inList })
             else -> Stats(api)
         }
     }
 }
 
 @Composable
-private fun History(api: BambuddyClient) {
+private fun History(
+    api: BambuddyClient,
+    // Low window: what stands above the search field, which scrolls away with the list there.
+    head: (@Composable () -> Unit)?,
+) {
     // Tapping this tab while it's showing brings the list back to the top.
     val tabList = rememberLazyListState()
     com.vknxworks.printctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.printctrl.ui.nav.ArchiveRoute, tabList)
@@ -187,51 +197,73 @@ private fun History(api: BambuddyClient) {
         (outcome == null || Outcome.of(a.status) == outcome) && (printerId == null || a.printerId == printerId) && (!favorites || a.isFavorite)
     }
 
-    CtrlTextField(
-        query, { query = it },
-        placeholder = { Text(stringResource(R.string.archive_search)) },
-        leadingIcon = { Icon(Icons.Outlined.Search, null) },
-        singleLine = true,
-        modifier = Modifier.padding(horizontal = Gutter, vertical = 8.dp).fillMaxWidth(),
-    )
-    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Gutter), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(
-            selected = favorites,
-            onClick = { favorites = !favorites },
-            label = { Text(stringResource(R.string.archive_favorites)) },
-            leadingIcon = { Icon(if (favorites) Icons.Filled.Star else Icons.Outlined.StarBorder, null, Modifier.size(18.dp)) },
+    val search: @Composable () -> Unit = {
+        CtrlTextField(
+            query, { query = it },
+            placeholder = { Text(stringResource(R.string.archive_search)) },
+            leadingIcon = { Icon(Icons.Outlined.Search, null) },
+            singleLine = true,
+            modifier = Modifier.padding(horizontal = Gutter, vertical = 8.dp).fillMaxWidth(),
         )
-        listOf(Outcome.SUCCESS, Outcome.FAILED, Outcome.CANCELLED).forEach { o ->
-            FilterChip(selected = outcome == o, onClick = { outcome = if (outcome == o) null else o }, label = { Text(stringResource(o.label)) })
-        }
-        if (printers.printers.size > 1) {
-            printers.printers.forEach { p ->
-                FilterChip(selected = printerId == p.id, onClick = { printerId = if (printerId == p.id) null else p.id }, label = { Text(p.name) })
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Gutter), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = favorites,
+                onClick = { favorites = !favorites },
+                label = { Text(stringResource(R.string.archive_favorites)) },
+                leadingIcon = { Icon(if (favorites) Icons.Filled.Star else Icons.Outlined.StarBorder, null, Modifier.size(18.dp)) },
+            )
+            listOf(Outcome.SUCCESS, Outcome.FAILED, Outcome.CANCELLED).forEach { o ->
+                FilterChip(selected = outcome == o, onClick = { outcome = if (outcome == o) null else o }, label = { Text(stringResource(o.label)) })
+            }
+            if (printers.printers.size > 1) {
+                printers.printers.forEach { p ->
+                    FilterChip(selected = printerId == p.id, onClick = { printerId = if (printerId == p.id) null else p.id }, label = { Text(p.name) })
+                }
             }
         }
     }
+    val message: @Composable () -> Unit = {
+        when {
+            list.error != null -> ErrorView(list.error!!.friendlyMessage(context)) { list.refresh() }
+            list.endReached -> MessageView(Icons.Outlined.History, stringResource(R.string.archive_empty), stringResource(R.string.archive_empty_body))
+            else -> LoadingView()
+        }
+    }
 
-    when {
-        list.items.isEmpty() && list.error != null -> ErrorView(list.error!!.friendlyMessage(context)) { list.refresh() }
-        list.items.isEmpty() && list.endReached -> MessageView(Icons.Outlined.History, stringResource(R.string.archive_empty), stringResource(R.string.archive_empty_body))
-        list.items.isEmpty() -> LoadingView()
-        else -> PullToRefreshBox(isRefreshing = list.refreshing, onRefresh = { list.refresh() }, modifier = Modifier.fillMaxSize()) {
-            LazyColumn(
-                Modifier.readableWidth().fillMaxSize(),
-                state = tabList,
-                contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 8.dp, bottom = 24.dp + LocalBottomClearance.current),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                itemsIndexed(shown, key = { _, a -> a.id }) { i, a ->
-                    if (i >= shown.size - 8) LaunchedEffect(list.items.size) { list.loadMore() }
+    if (head == null) search()
+    if (head == null && list.items.isEmpty()) {
+        message()
+        return
+    }
+    // The head has its own margins, so the list has none in a low window and the rows bring theirs.
+    val side = if (head == null) Gutter else 0.dp
+    PullToRefreshBox(isRefreshing = list.refreshing, onRefresh = { list.refresh() }, modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            Modifier.readableWidth().fillMaxSize(),
+            state = tabList,
+            contentPadding = PaddingValues(start = side, end = side, top = if (head == null) 8.dp else 0.dp, bottom = 24.dp + LocalBottomClearance.current),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (head != null) {
+                item(key = "head") {
+                    Column {
+                        head()
+                        search()
+                    }
+                }
+                if (list.items.isEmpty()) item(key = "message") { message() }
+            }
+            itemsIndexed(shown, key = { _, a -> a.id }) { i, a ->
+                if (i >= shown.size - 8) LaunchedEffect(list.items.size) { list.loadMore() }
+                Box(Modifier.padding(horizontal = Gutter - side)) {
                     ArchiveRow(a, api, printers.printers.firstOrNull { it.id == a.printerId }?.name) { nav.navigate(ArchiveDetailRoute(a.id)) }
                 }
-                // Filters can hide a whole page; keep loading so the list isn't empty while more exists.
-                if (shown.isEmpty() && !list.endReached) item(key = "filler") { LaunchedEffect(list.items.size) { list.loadMore() } }
-                if (list.loading && !list.refreshing) {
-                    item(key = "more") {
-                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp)) }
-                    }
+            }
+            // Filters can hide a whole page; keep loading so the list isn't empty while more exists.
+            if (shown.isEmpty() && list.items.isNotEmpty() && !list.endReached) item(key = "filler") { LaunchedEffect(list.items.size) { list.loadMore() } }
+            if (list.loading && !list.refreshing && list.items.isNotEmpty()) {
+                item(key = "more") {
+                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp)) }
                 }
             }
         }
