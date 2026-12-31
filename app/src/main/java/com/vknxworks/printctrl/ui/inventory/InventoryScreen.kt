@@ -10,6 +10,7 @@ import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -79,6 +80,7 @@ import com.vknxworks.printctrl.ui.nav.LocalNavigator
 import com.vknxworks.printctrl.ui.nav.ServerSetupRoute
 import com.vknxworks.printctrl.ui.spools.Swatch
 import com.vknxworks.printctrl.ui.theme.Gutter
+import com.vknxworks.printctrl.ui.components.lowWindow
 import com.vknxworks.printctrl.ui.components.readableWidth
 import kotlin.math.roundToInt
 
@@ -98,20 +100,29 @@ fun InventoryScreen() {
     val nav = LocalNavigator.current
     val client by c.bambuddy.collectAsStateWithLifecycle()
 
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    val low = lowWindow()
+    val head: @Composable () -> Unit = {
         TabTitle(stringResource(R.string.tab_spools), label = stringResource(R.string.bambuddy), trailing = {
             IconButton(onClick = { nav.navigate(AddInventorySpoolRoute) }, enabled = client != null) { Icon(Icons.Outlined.Add, stringResource(R.string.add_spool)) }
         })
+    }
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
         val api = client
+        val inList = low && api != null
+        if (!inList) head()
         when {
-            api != null -> InventoryBrowser(api)
+            api != null -> InventoryBrowser(api, head.takeIf { inList })
             else -> LoadingView()
         }
     }
 }
 
 @Composable
-private fun InventoryBrowser(api: BambuddyClient) {
+private fun InventoryBrowser(
+    api: BambuddyClient,
+    // Low window: what stands above the search field, which scrolls away with the list there.
+    head: (@Composable () -> Unit)?,
+) {
     // Tapping this tab while it's showing brings the list back to the top.
     val tabList = rememberLazyListState()
     com.vknxworks.printctrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.printctrl.ui.nav.SpoolsRoute, tabList)
@@ -137,7 +148,7 @@ private fun InventoryBrowser(api: BambuddyClient) {
         }
     }
 
-    Column(Modifier.readableWidth().fillMaxSize()) {
+    val search: @Composable () -> Unit = {
         CtrlTextField(
             query, { query = it },
             placeholder = { Text(stringResource(R.string.spools_search)) },
@@ -152,35 +163,58 @@ private fun InventoryBrowser(api: BambuddyClient) {
             FilterChip(selected = material != null, onClick = { pickMaterial = true }, label = { Text(material ?: stringResource(R.string.material)) })
             FilterChip(selected = archived, onClick = { archived = !archived }, label = { Text(stringResource(R.string.show_archived)) })
         }
+    }
+    val filtered = query.isNotBlank() || material != null
+    val list = loader.value?.second.orEmpty().let { all ->
+        val q = query.trim()
+        all
+            .filter { material == null || it.material.equals(material, ignoreCase = true) }
+            .filter { q.isEmpty() || "${it.displayName} ${it.storageLocation.orEmpty()} ${it.note.orEmpty()} #${it.id}".contains(q, ignoreCase = true) }
+            .sortedWith(compareBy({ it.material.lowercase() }, { it.displayName.lowercase() }))
+    }
+    // The head has its own margins, so the list has none in a low window and the rows bring theirs.
+    val side = if (head == null) Gutter else 0.dp
+    val message: (@Composable () -> Unit)? = when (val st = loader.state) {
+        is Load.Loading -> ({ LoadingView() })
+        is Load.Err -> ({ ErrorView(st.error.inventoryMessage(context, write = false)) { loader.reload() } })
+        is Load.Ok -> if (list.isNotEmpty()) null else ({
+            MessageView(
+                Icons.Outlined.Inventory2,
+                stringResource(if (filtered) R.string.spools_no_match else R.string.spools_empty),
+                stringResource(if (filtered) R.string.spools_no_match_body else R.string.inv_empty_body),
+            )
+        })
+    }
 
-        when (val st = loader.state) {
-            is Load.Loading -> LoadingView()
-            is Load.Err -> ErrorView(st.error.inventoryMessage(context, write = false)) { loader.reload() }
-            is Load.Ok -> {
-                val (viaSpoolman, all) = st.value
-                val q = query.trim()
-                val list = all
-                    .filter { material == null || it.material.equals(material, ignoreCase = true) }
-                    .filter { q.isEmpty() || "${it.displayName} ${it.storageLocation.orEmpty()} ${it.note.orEmpty()} #${it.id}".contains(q, ignoreCase = true) }
-                    .sortedWith(compareBy({ it.material.lowercase() }, { it.displayName.lowercase() }))
-                PullToRefreshBox(isRefreshing = loader.refreshing, onRefresh = { loader.reload(silent = true) }, modifier = Modifier.fillMaxSize()) {
-                    if (list.isEmpty()) {
-                        val filtered = q.isNotEmpty() || material != null
-                        MessageView(
-                            Icons.Outlined.Inventory2,
-                            stringResource(if (filtered) R.string.spools_no_match else R.string.spools_empty),
-                            stringResource(if (filtered) R.string.spools_no_match_body else R.string.inv_empty_body),
-                        )
-                    } else {
-                        LazyColumn(
-                            Modifier.fillMaxSize(),
-                            state = tabList,
-                            contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 4.dp, bottom = 24.dp + LocalBottomClearance.current),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            if (viaSpoolman) {
+    Column(Modifier.readableWidth().fillMaxSize()) {
+        if (head == null) search()
+        if (head == null && loader.state !is Load.Ok) {
+            message?.invoke()
+        } else {
+            PullToRefreshBox(isRefreshing = loader.refreshing, onRefresh = { loader.reload(silent = true) }, modifier = Modifier.fillMaxSize()) {
+                if (head == null && message != null) {
+                    message()
+                } else {
+                    LazyColumn(
+                        Modifier.fillMaxSize(),
+                        state = tabList,
+                        contentPadding = PaddingValues(start = side, end = side, top = if (head == null) 4.dp else 0.dp, bottom = 24.dp + LocalBottomClearance.current),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        if (head != null) {
+                            item(key = "head") {
+                                Column {
+                                    head()
+                                    search()
+                                }
+                            }
+                        }
+                        if (message != null) {
+                            item(key = "message") { message() }
+                        } else {
+                            if (loader.value?.first == true) {
                                 item(key = "via-spoolman") {
-                                    Column {
+                                    Column(Modifier.padding(horizontal = Gutter - side)) {
                                         Text(
                                             stringResource(R.string.inv_via_spoolman),
                                             style = MaterialTheme.typography.bodySmall,
@@ -191,7 +225,9 @@ private fun InventoryBrowser(api: BambuddyClient) {
                                 }
                             }
                             items(list, key = { it.id }) { spool ->
-                                InventoryRow(spool, settings.lowStockGrams) { nav.navigate(InventorySpoolRoute(spool.id)) }
+                                Box(Modifier.padding(horizontal = Gutter - side)) {
+                                    InventoryRow(spool, settings.lowStockGrams) { nav.navigate(InventorySpoolRoute(spool.id)) }
+                                }
                             }
                         }
                     }
