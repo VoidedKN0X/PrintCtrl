@@ -135,7 +135,7 @@ fun AddInventorySpoolScreen() {
                 keyboardOptions = decimal,
                 modifier = Modifier.fillMaxWidth(),
             )
-            CtrlTextField(cost, { cost = it }, label = { Text(stringResource(R.string.inv_cost_per_kg)) }, singleLine = true, keyboardOptions = decimal, modifier = Modifier.fillMaxWidth())
+            CtrlTextField(cost, { cost = it }, label = { Text(stringResource(R.string.inv_cost_per_kg)) }, singleLine = true, isError = cost.isNotBlank() && (costV == null || costV < 0), keyboardOptions = decimal, modifier = Modifier.fillMaxWidth())
             CtrlTextField(location, { location = it }, label = { Text(stringResource(R.string.location)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
             CtrlTextField(note, { note = it }, label = { Text(stringResource(R.string.inv_note)) }, modifier = Modifier.fillMaxWidth())
             Button(

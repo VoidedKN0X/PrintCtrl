@@ -198,15 +198,17 @@ fun SmartPlugGroup(api: BambuddyClient, printerId: Int, printing: Boolean) {
 @Composable
 fun TargetDialog(title: String, current: Double?, max: Int, onDismiss: () -> Unit, onSet: (Int) -> Unit) {
     var text by remember { mutableStateOf(current?.takeIf { it > 0 }?.roundToInt()?.toString().orEmpty()) }
-    val value = text.toIntOrNull()
+    // As typed: with the point left out, 21.5 became 215.
+    val value = text.trim().toIntOrNull()?.takeIf { it in 0..max }
     CtrlAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 CtrlTextField(
-                    text, { text = it.filter(Char::isDigit).take(3) },
+                    text, { text = it.take(8) },
                     label = { Text(stringResource(R.string.target)) },
+                    isError = text.isNotBlank() && value == null,
                     suffix = { Text("°C") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -215,7 +217,7 @@ fun TargetDialog(title: String, current: Double?, max: Int, onDismiss: () -> Uni
             }
         },
         confirmButton = {
-            TextButton(onClick = { value?.let(onSet) }, enabled = value != null && value in 0..max) { Text(stringResource(R.string.set)) }
+            TextButton(onClick = { value?.let(onSet) }, enabled = value != null) { Text(stringResource(R.string.set)) }
         },
         dismissButton = {
             Row {

@@ -327,6 +327,7 @@ private fun WeighDialog(spool: Spool, onDismiss: () -> Unit, onConfirm: (Double)
                     label = { Text(stringResource(R.string.weigh_field)) },
                     suffix = { Text("g") },
                     singleLine = true,
+                    isError = text.isNotBlank() && gross == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
                 Text(
@@ -381,6 +382,7 @@ private fun AdjustDialog(onDismiss: () -> Unit, onConfirm: (Double) -> Unit) {
                     label = { Text(stringResource(R.string.adjust_field)) },
                     suffix = { Text("g") },
                     singleLine = true,
+                    isError = text.isNotBlank() && grams == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
             }

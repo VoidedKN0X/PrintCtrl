@@ -206,9 +206,14 @@ private fun NewFilament(api: SpoolmanClient, onPick: (Filament) -> Unit) {
     var diameter by rememberSaveable { mutableStateOf("1.75") }
     var busy by remember { mutableStateOf(false) }
     val colorOk = color.isBlank() || parseHexColor(color) != null
-    val dens = density.replace(',', '.').toDoubleOrNull()
-    val dia = diameter.replace(',', '.').toDoubleOrNull()
-    val ok = name.isNotBlank() && dens != null && dens > 0 && dia != null && dia > 0 && colorOk && !busy
+    val dens = density.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
+    val dia = diameter.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
+    val net = weight.replace(',', '.').toDoubleOrNull()?.takeIf { it >= 0 }
+    val empty = spoolWeight.replace(',', '.').toDoubleOrNull()?.takeIf { it >= 0 }
+    // A number that can't be read is marked, not left out without a word.
+    val netOk = weight.isBlank() || net != null
+    val emptyOk = spoolWeight.isBlank() || empty != null
+    val ok = name.isNotBlank() && dens != null && dia != null && netOk && emptyOk && colorOk && !busy
 
     Column(Modifier.readableWidth().fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = Gutter, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         CtrlTextField(vendor, { vendor = it }, label = { Text(stringResource(R.string.vendor)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -223,12 +228,12 @@ private fun NewFilament(api: SpoolmanClient, onPick: (Filament) -> Unit) {
             modifier = Modifier.fillMaxWidth(),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CtrlTextField(weight, { weight = it }, label = { Text(stringResource(R.string.net_weight)) }, suffix = { Text("g") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-            CtrlTextField(spoolWeight, { spoolWeight = it }, label = { Text(stringResource(R.string.empty_spool_weight)) }, suffix = { Text("g") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+            CtrlTextField(weight, { weight = it }, label = { Text(stringResource(R.string.net_weight)) }, suffix = { Text("g") }, singleLine = true, isError = !netOk, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+            CtrlTextField(spoolWeight, { spoolWeight = it }, label = { Text(stringResource(R.string.empty_spool_weight)) }, suffix = { Text("g") }, singleLine = true, isError = !emptyOk, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CtrlTextField(density, { density = it }, label = { Text(stringResource(R.string.density)) }, suffix = { Text("g/cm³") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-            CtrlTextField(diameter, { diameter = it }, label = { Text(stringResource(R.string.diameter)) }, suffix = { Text("mm") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+            CtrlTextField(density, { density = it }, label = { Text(stringResource(R.string.density)) }, suffix = { Text("g/cm³") }, singleLine = true, isError = dens == null, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
+            CtrlTextField(diameter, { diameter = it }, label = { Text(stringResource(R.string.diameter)) }, suffix = { Text("mm") }, singleLine = true, isError = dia == null, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
         }
         PillButton(stringResource(R.string.next), enabled = ok, modifier = Modifier.fillMaxWidth(), onClick = {
             busy = true
@@ -243,8 +248,8 @@ private fun NewFilament(api: SpoolmanClient, onPick: (Filament) -> Unit) {
                         material.trim().takeIf { it.isNotEmpty() }?.let { put("material", it.take(64)) }
                         put("density", dens!!)
                         put("diameter", dia!!)
-                        weight.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }?.let { put("weight", it) }
-                        spoolWeight.replace(',', '.').toDoubleOrNull()?.takeIf { it >= 0 }?.let { put("spool_weight", it) }
+                        net?.takeIf { it > 0 }?.let { put("weight", it) }
+                        empty?.let { put("spool_weight", it) }
                         color.trim().removePrefix("#").takeIf { it.isNotEmpty() }?.let { put("color_hex", it.uppercase()) }
                     })
                 }.onSuccess(onPick).onFailure { if (it !is kotlin.coroutines.cancellation.CancellationException) Toast.makeText(context, it.friendlyMessage(context), Toast.LENGTH_LONG).show() }
@@ -267,7 +272,10 @@ private fun SpoolForm(api: SpoolmanClient, filament: Filament, onBack: () -> Uni
     var busy by remember { mutableStateOf(false) }
     val initialG = initial.replace(',', '.').toDoubleOrNull()
     val remainingG = remaining.replace(',', '.').toDoubleOrNull()
-    val ok = !busy && (remaining.isBlank() || (remainingG != null && remainingG >= 0 && (initialG == null || remainingG <= initialG)))
+    // A number that can't be read is marked, not left out without a word.
+    val initialOk = initial.isBlank() || (initialG != null && initialG >= 0)
+    val remainingOk = remaining.isBlank() || (remainingG != null && remainingG >= 0 && (initialG == null || remainingG <= initialG))
+    val ok = !busy && initialOk && remainingOk
 
     Column(Modifier.readableWidth().fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = Gutter, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -279,13 +287,14 @@ private fun SpoolForm(api: SpoolmanClient, filament: Filament, onBack: () -> Uni
             }
             TextButton(onClick = onBack) { Text(stringResource(R.string.change)) }
         }
-        CtrlTextField(initial, { initial = it }, label = { Text(stringResource(R.string.net_weight)) }, suffix = { Text("g") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+        CtrlTextField(initial, { initial = it }, label = { Text(stringResource(R.string.net_weight)) }, suffix = { Text("g") }, singleLine = true, isError = !initialOk, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
         CtrlTextField(
             remaining, { remaining = it },
             label = { Text(stringResource(R.string.remaining_optional)) },
             supportingText = { Text(stringResource(R.string.remaining_help)) },
             suffix = { Text("g") },
             singleLine = true,
+            isError = !remainingOk,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             modifier = Modifier.fillMaxWidth(),
         )

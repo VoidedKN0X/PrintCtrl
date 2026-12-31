@@ -304,6 +304,7 @@ private fun InventoryWeighDialog(spool: InventorySpool, inv: BambuddyInventory, 
                     label = { Text(stringResource(R.string.weigh_field)) },
                     suffix = { Text("g") },
                     singleLine = true,
+                    isError = text.isNotBlank() && gross == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
                 Text(stringResource(R.string.weigh_tare, spool.coreWeight), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -334,6 +335,7 @@ private fun SetLeftDialog(spool: InventorySpool, viaSpoolman: Boolean, phaseUnkn
                     label = { Text(stringResource(R.string.inv_set_left_field)) },
                     suffix = { Text("g") },
                     singleLine = true,
+                    isError = text.isNotBlank() && grams == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
                 // Only Bambuddy's own inventory locks a typed-in weight against AMS updates; Spoolman has no such lock.
@@ -357,10 +359,12 @@ private fun EditInventorySpoolDialog(spool: InventorySpool, viaSpoolman: Boolean
     var subtype by remember { mutableStateOf(spool.subtype.orEmpty()) }
     var colorName by remember { mutableStateOf(spool.colorName.orEmpty()) }
     var location by remember { mutableStateOf(spool.storageLocation.orEmpty()) }
-    var cost by remember { mutableStateOf(spool.costPerKg?.let { "%.2f".format(it) }.orEmpty()) }
+    val costShown = remember { spool.costPerKg?.let { "%.2f".format(it) }.orEmpty() }
+    var cost by remember { mutableStateOf(costShown) }
     var note by remember { mutableStateOf(spool.note.orEmpty()) }
     val costValue = cost.replace(',', '.').toDoubleOrNull()
-    val ok = material.isNotBlank() && (cost.isBlank() || (costValue != null && costValue >= 0))
+    val costOk = cost.isBlank() || (costValue != null && costValue >= 0)
+    val ok = material.isNotBlank() && costOk
     CtrlAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.edit)) },
@@ -375,6 +379,7 @@ private fun EditInventorySpoolDialog(spool: InventorySpool, viaSpoolman: Boolean
                     cost, { cost = it },
                     label = { Text(stringResource(R.string.inv_cost_per_kg)) },
                     singleLine = true,
+                    isError = !costOk,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
                 CtrlTextField(note, { note = it }, label = { Text(stringResource(R.string.inv_note)) })
@@ -401,7 +406,10 @@ private fun EditInventorySpoolDialog(spool: InventorySpool, viaSpoolman: Boolean
                         text("subtype", subtype)
                         text("color_name", colorName)
                         text("storage_location", location.trim().take(255))
-                        if (costValue != null) put("cost_per_kg", costValue) else if (!viaSpoolman) put("cost_per_kg", JsonNull)
+                        // The field shows two decimals. Left alone, the price at the server keeps all of its own.
+                        if (cost != costShown) {
+                            if (costValue != null) put("cost_per_kg", costValue) else if (!viaSpoolman) put("cost_per_kg", JsonNull)
+                        }
                         text("note", note.trim().take(1000))
                     },
                 )
