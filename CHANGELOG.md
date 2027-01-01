@@ -4,6 +4,14 @@ What changed in each PrintCtrl release. Every release on the [Releases page](htt
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.9 (2027-01-01)
+
+Checked before this release was published, with made-up printers on a computer, with builds shrunk like the released one, and without a crash. **On a Samsung Galaxy S9:** updated from 1.20.8 with the app lock on, where a wrong PIN was refused and the right one opened the app. **On an Android emulator:** the panel of a filament slot, in six text sizes on its side and in three upright: opened, an entry tapped, scrolled to its last line and closed with Back. Not tried: a real printer and a real fingerprint.
+
+### Fixed
+- In the light theme, a switch that is on is easier to see: it has a darker colour.
+- **A panel that fills almost the whole screen reacts to taps.** In two of the Ctrl apps, such a panel took no tap and didn't close with Back, with the phone on its side or with large text. PrintCtrl has the same kind of panel; a narrow strip above it stays free now.
+
 ## v1.20.8 (2026-12-31)
 
 Checked before this release was published, with a made-up Bambuddy server and a made-up Spoolman on a computer, and without a crash of PrintCtrl.
