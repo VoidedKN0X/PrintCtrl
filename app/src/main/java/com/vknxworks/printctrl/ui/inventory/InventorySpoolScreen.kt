@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.inventory
 
+import com.vknxworks.printctrl.ui.components.panelTop
 import com.vknxworks.printctrl.ui.theme.pulseBackground
 import com.vknxworks.printctrl.ui.theme.CtrlShapes
 import com.vknxworks.printctrl.ui.components.CtrlAlertDialog
@@ -436,7 +437,7 @@ private fun InventoryAssignSheet(onDismiss: () -> Unit, onPick: (printerId: Int,
             }
         } + listOfNotNull(s.vtTray.firstOrNull()?.let { InvSlot(p.id, p.name, 255, 0, context.getString(R.string.external_spool), it) })
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainer, shape = CtrlShapes.SheetTop) {
+    ModalBottomSheet(modifier = panelTop(), onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainer, shape = CtrlShapes.SheetTop) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp).verticalScroll(rememberScrollState())) {
             Text(stringResource(R.string.assign_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
             Text(

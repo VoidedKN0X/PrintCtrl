@@ -4,6 +4,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.vknxworks.printctrl.ui.components.WhileOnScreen
+import com.vknxworks.printctrl.ui.components.panelTop
 import com.vknxworks.printctrl.ui.theme.CtrlShapes
 import com.vknxworks.printctrl.ui.theme.CardBorder
 import com.vknxworks.printctrl.ui.components.CtrlAlertDialog
@@ -202,7 +203,7 @@ private fun QueueList(api: BambuddyClient) {
             }
 
             selected?.let { item ->
-                ModalBottomSheet(onDismissRequest = { selected = null }, containerColor = MaterialTheme.colorScheme.surfaceContainer, shape = CtrlShapes.SheetTop) {
+                ModalBottomSheet(modifier = panelTop(), onDismissRequest = { selected = null }, containerColor = MaterialTheme.colorScheme.surfaceContainer, shape = CtrlShapes.SheetTop) {
                     Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
                         Text(item.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
                         if (item.manualStart) {

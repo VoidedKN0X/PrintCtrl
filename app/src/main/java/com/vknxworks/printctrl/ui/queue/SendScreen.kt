@@ -1,5 +1,6 @@
 package com.vknxworks.printctrl.ui.queue
 
+import com.vknxworks.printctrl.ui.components.panelTop
 import com.vknxworks.printctrl.ui.theme.pulseBackground
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.aspectRatio
@@ -409,7 +410,7 @@ private fun PrintForm(api: BambuddyClient, fileId: Int, archive: Boolean, name: 
     }
 
     pickSlot?.let { r ->
-        ModalBottomSheet(onDismissRequest = { pickSlot = null }, containerColor = MaterialTheme.colorScheme.surfaceContainer, shape = CtrlShapes.SheetTop) {
+        ModalBottomSheet(modifier = panelTop(), onDismissRequest = { pickSlot = null }, containerColor = MaterialTheme.colorScheme.surfaceContainer, shape = CtrlShapes.SheetTop) {
             Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
                 Text(stringResource(R.string.send_slot_for, r.type), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
                 if (choices.isEmpty()) Text(stringResource(R.string.send_no_slots), modifier = Modifier.padding(24.dp))
